@@ -93,6 +93,8 @@ button,select,input{touch-action:manipulation}
 .sc svg line,.sc svg path,.sc svg ellipse,.sc svg circle{pointer-events:none}
 .hit[data-r]{cursor:pointer;touch-action:none}.hit[data-r]:hover{fill:rgba(220,38,38,.15)}.hit[data-r]:active{cursor:grabbing}
 .hit.accent-hit{cursor:pointer;touch-action:manipulation}.hit.accent-hit:hover{fill:rgba(220,38,38,.15)}
+.hit.accent-add-hit{cursor:pointer;touch-action:manipulation}.hit.accent-add-hit:hover{fill:rgba(15,181,242,.20)}
+.accent-guide{pointer-events:none}
 .hand-mark{pointer-events:none;font-weight:700}.hit.hand-hit{cursor:pointer;touch-action:manipulation}.hit.hand-hit:hover{fill:rgba(15,181,242,.18)}
 .kind-control{cursor:pointer;touch-action:manipulation;outline:none}.kind-control rect{fill:#eaf7fd;stroke:#b6dce9;stroke-width:.8}.kind-control:hover rect,.kind-control:focus rect{fill:#c9edfb;stroke:#0a7ea8}.kind-control text{fill:#096784;pointer-events:none}.kind-control.kind-selected rect{fill:#0a7ea8;stroke:#0a7ea8}.kind-control.kind-selected text{fill:#fff}
 #sheet{display:none;background:#fff;color:#111;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -231,7 +233,7 @@ button,select,input{touch-action:manipulation}
   <p class="s ed" style="margin:0 0 8px">Escolha o instrumento e a articulação acima de cada pauta, depois toque na nota desejada. <b>Arraste a nota</b> para mudar sua posição. Toque em Ritmo ou Virada na linha para alterar o tipo.</p>
   <div class="ed" style="margin-bottom:9px">
     <button type="button" id="hatTest" style="font-size:.85rem;padding:6px 10px" title="Ouça batidas normais e acentuadas alternadas">🔊 Testar dinâmica do chimbal</button>
-    <p class="s" style="font-size:.8rem;margin:5px 0 0">Selecione Normal e clique na cabeça da nota para apagá-la. Com Acento selecionado, clique na nota existente para acentuá-la. Para retirar só o acento, clique no símbolo &gt; acima da nota.</p>
+    <p class="s" style="font-size:.8rem;margin:5px 0 0">Clique na cabeça da nota para inserir ou apagar, em qualquer modo. Com Acento selecionado, toque no &gt; azul-claro acima de uma nota existente para acentuá-la; toque no &gt; preto para retirar o acento. Em notas simultâneas, selecione o instrumento que deseja acentuar.</p>
   </div>
   <div class="ed" style="margin-bottom:8px"><button id="fine">▦ Grade fina em todos os compassos (♬ 4 casinhas por tempo)</button></div>
   <p class="s ed" style="margin:0 0 8px;font-size:.8rem">Mãos: D = direita, E = esquerda. Digite a sequência acima da linha (ignore pausas e bumbo; use - para pular uma nota) ou toque no ponto abaixo de uma nota para alternar D, E e vazio.</p>
@@ -1862,13 +1864,19 @@ function kindControl(m,mi,x,y){
   }
   return '<g class="kind-control" role="button" tabindex="0" aria-label="Compasso '+(mi+1)+': '+(m.k?'Virada':'Ritmo')+'. Alterar tipo" aria-expanded="false" data-kind-mi="'+mi+'" data-kind-open="1"><rect x="'+(x-3)+'" y="'+top+'" width="100" height="'+h+'" rx="4"/><text data-mn="'+mi+'" x="'+(x+4)+'" y="'+(y+4)+'" font-size="12" font-weight="700">'+label+' ▾</text></g>';
 }
+// O guia de acento aponta para o instrumento selecionado, ou para a única nota do ponto.
+function accentGuideTarget(m,c){
+  if(m.rows[tool]&&m.rows[tool][c])return tool;
+  var notes=[];for(var r=0;r<NR;r++)if(m.rows[r][c])notes.push(r);
+  return notes.length===1?notes[0]:-1;
+}
 function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
   var hasAccent=false,hasGhost=false,showHands=false;
   for(z=i0;z<j0;z++){ex+=(S[z].rs?14:0)+(S[z].re?10:0);w+=mw(S[z]);
     if(hasHands(S[z])||(!student&&handTargets(S[z]).length))showHands=true;
     S[z].rows.forEach(function(r){if(r.indexOf(2)!==-1)hasAccent=true;if(r.indexOf(3)!==-1)hasGhost=true;});}
   scl=Math.max(hasGhost?1:.8,(AV-X0-ex)/w);w=w*scl+ex-10;
-  var W=X0+w+10,pad=hasAccent?40:22,H=135+pad-22+(showHands?16:0),labelY=hasAccent?-28:-12,g='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><g transform="translate(0,'+pad+')">';
+  var W=X0+w+10,pad=(!student||hasAccent)?40:22,H=135+pad-22+(showHands?16:0),labelY=(!student||hasAccent)?-28:-12,g='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><g transform="translate(0,'+pad+')">';
   [40,50,60,70,80].forEach(function(y){g+='<line x1="8" x2="'+(X0+w)+'" y1="'+y+'" y2="'+y+'" stroke="#222"/>'});
   g+='<rect x="14" y="40" width="3" height="40" fill="#222"/><rect x="20" y="40" width="3" height="40" fill="#222"/><rect class="ph" x="0" y="12" width="16" height="76" fill="#0FB5F2" opacity="0"/>';
   var x=x0;if(sy==0){var tp=TS[S[0].t][0].split('/'),tf=' text-anchor="middle" font-size="25" font-weight="700" font-family="Georgia,serif" fill="#222">';g+='<text x="42" y="59"'+tf+tp[0]+'</text><text x="42" y="79"'+tf+tp[1]+'</text>';}
@@ -1919,10 +1927,13 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
             else if(!cp){var left=!nx&&pv;g+='<line x1="'+o.sx+'" x2="'+(o.sx+(left?-7:7))+'" y1="'+yy+'" y2="'+yy+'" stroke="#222" stroke-width="'+bwid+'"/>';}});}
         if(tup(m.t,sub))g+='<text x="'+((f.sx+l.sx)/2)+'" y="'+(top-5)+'" text-anchor="middle" font-size="11" font-style="italic" font-weight="700" fill="#222">'+sub+'</text>';
         // Acento acima da haste/ligadura, acima também do número de quiáltera.
-        cols.forEach(function(o){if(!o.accented)return;var ay=top-(tup(m.t,sub)?19:9),ax=o.cx;
-          g+='<path class="note-accent" d="M'+(ax-5)+' '+(ay-3)+' L'+(ax+5)+' '+ay+' L'+(ax-5)+' '+(ay+3)+'" fill="none" stroke="#222" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>';
+        cols.forEach(function(o){
+          var acell=ci-sub+o.k,target=(!student&&art===2&&!o.accented)?accentGuideTarget(m,acell):-1;
+          if(!o.accented&&target<0)return;
+          var ay=top-(tup(m.t,sub)?19:9),ax=o.cx,guide=!o.accented;
+          g+='<path class="'+(guide?'accent-guide':'note-accent')+'" d="M'+(ax-5)+' '+(ay-3)+' L'+(ax+5)+' '+ay+' L'+(ax-5)+' '+(ay+3)+'" fill="none" stroke="'+(guide?'#78b8d2':'#222')+'" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>';
           if(!student){var aw=Math.min(cw,20);
-            g+='<rect class="hit accent-hit" data-accent="1" data-m="'+mi+'" data-c="'+(ci-sub+o.k)+'" x="'+(ax-aw/2)+'" y="'+(ay-7)+'" width="'+aw+'" height="14" rx="2"><title>Retirar acentuação, mantendo a nota</title></rect>';}});
+            g+='<rect class="hit '+(guide?'accent-add-hit':'accent-hit')+'" '+(guide?'data-add-accent="'+target+'"':'data-accent="1"')+' data-m="'+mi+'" data-c="'+acell+'" x="'+(ax-aw/2)+'" y="'+(ay-7)+'" width="'+aw+'" height="14" rx="2"><title>'+(guide?'Acentuar '+INS[target][0]+', mantendo a nota':'Retirar acentuação, mantendo a nota')+'</title></rect>';}});
       }
       if(me){if(b==0)g+=rst(0,x+mw(m)/2,0);}
       else if(!cols.length)g+=rst(1,x+bw(sub)/2,TS[m.t][3]);
@@ -1953,11 +1964,11 @@ function chooseLineTool(index,instrument,articulation){
   if(student||!Number.isInteger(index)||index<0||index>=S.length)return;
   if(instrument!==null&&(!Number.isInteger(instrument)||instrument<0||instrument>=NR))return;
   if(articulation!==null&&[1,2,3].indexOf(articulation)<0)return;
-  var changed=sel!==index,hadChoice=!!typeChoiceMeasure;typeChoiceMeasure=null;sel=index;
+  var changed=sel!==index,hadChoice=!!typeChoiceMeasure,wasArt=art;typeChoiceMeasure=null;sel=index;
   if(instrument!==null)tool=instrument;
   if(articulation!==null)art=articulation;
   if(changed)panel();
-  if(hadChoice)render();else syncLineTools();
+  if(hadChoice||wasArt===2||art===2)render();else syncLineTools();
   if(instrument!==null)hit(tool);
 }
 function lineActions(i){
@@ -2050,6 +2061,14 @@ $('stage').addEventListener('click',function(e){
   var wasChoosing=!!typeChoiceMeasure;typeChoiceMeasure=null;
   if(d.mn!==undefined){sel=+d.mn;refresh();return;}
   if(d.hand!==undefined){var hm=S[+d.m],hc=+d.c;if(hm&&handNote(hm,hc)){ensureHands(hm);hm.hands[hc]=(hm.hands[hc]+1)%3;handDrafts.delete(hm);handMessages.delete(hm);sel=+d.m;refresh();}return;}
+  if(d.addAccent!==undefined){
+    // O símbolo azul aplica acento sem alterar a existência da nota.
+    var gm=S[+d.m],gc=+d.c,gr=+d.addAccent;
+    if(art===2&&gm&&gc>=0&&gc<cells(gm)&&gr>=0&&gr<NR&&gm.rows[gr][gc]){
+      gm.rows[gr][gc]=2;render();if(!playing)hit(gr,2);
+    }
+    return;
+  }
   if(d.accent!==undefined){
     // O acento é um símbolo compartilhado por eventuais notas simultâneas.
     // Retira somente as articulações acentuadas desse ponto, sem apagar as notas.
@@ -2059,10 +2078,9 @@ $('stage').addEventListener('click',function(e){
   }
   if(d.c===undefined){if(wasChoosing)render();return;}
   var r=d.r!==undefined?+d.r:tool,m=S[+d.m],c=+d.c,prev=m.rows[r][c];
-  // A ferramenta Acento modifica a nota existente sem apagá-la.
-  // Acento já aplicado permanece; somente o símbolo > retira a acentuação.
-  // No modo Normal (e Fantasma), clicar numa nota existente continua apagando-a.
-  var note=prev?(art===2?2:0):art;
+  // A cabeça da nota é sempre um alternador, independente da articulação.
+  // As articulações de notas existentes são editadas pelo símbolo acima.
+  var note=prev?0:art;
   m.rows[r][c]=note;
   if(note){if(r==1)m.rows[2][c]=0;else if(r==2)m.rows[1][c]=0;}
   render();if(note&&!playing)hit(r,note);
