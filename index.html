@@ -91,7 +91,12 @@ button,select,input{touch-action:manipulation}
 .pal button{padding:6px 10px;font-size:.85rem}
 .pal button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 .sc svg line,.sc svg path,.sc svg ellipse,.sc svg circle{pointer-events:none}
-.hit[data-r]{cursor:pointer;touch-action:none}.hit[data-r]:hover{fill:rgba(220,38,38,.15)}.hit[data-r]:active{cursor:grabbing}
+.hit[data-r]{cursor:grab;touch-action:none}.hit[data-r]:hover{fill:rgba(15,181,242,.17)}.hit[data-r]:active{cursor:grabbing}
+.drag-target,.free-preview{pointer-events:none}
+.hit.free-hit,.hit.free-hit:hover,.hit.count-hit:hover{fill:transparent;cursor:crosshair}
+.line-articulations button.line-refine{border-color:#a6d8ea;color:#075a76;background:#eaf7fd}
+.line-articulations button.line-refine:disabled{opacity:.45;cursor:not-allowed}
+.score-staff svg{user-select:none;-webkit-user-select:none}
 .hit.accent-hit{cursor:pointer;touch-action:manipulation}.hit.accent-hit:hover{fill:rgba(220,38,38,.15)}
 .hit.accent-add-hit{cursor:pointer;touch-action:manipulation}.hit.accent-add-hit:hover{fill:rgba(15,181,242,.20)}
 .accent-guide{pointer-events:none}
@@ -230,7 +235,7 @@ button,select,input{touch-action:manipulation}
 </div>
 
 <div class="card">
-  <p class="s ed" style="margin:0 0 8px">Escolha o instrumento e a articulação acima de cada pauta, depois toque na nota desejada. <b>Arraste a nota</b> para mudar sua posição. Toque em Ritmo ou Virada na linha para alterar o tipo.</p>
+  <p class="s ed" style="margin:0 0 8px">Escolha o instrumento e a articulação acima de cada pauta, depois toque na nota desejada. <b>Clique diretamente na posição desejada da pauta</b>, inclusive entre as contagens. O encaixe rítmico é automático. Arraste a cabeça da nota para movê-la. Toque em Ritmo ou Virada para alterar o tipo.</p>
   <div class="ed" style="margin-bottom:9px">
     <button type="button" id="hatTest" style="font-size:.85rem;padding:6px 10px" title="Ouça batidas normais e acentuadas alternadas">🔊 Testar dinâmica do chimbal</button>
     <p class="s" style="font-size:.8rem;margin:5px 0 0">Clique na cabeça da nota para inserir ou apagar, em qualquer modo. Com Acento selecionado, toque no &gt; azul-claro acima de uma nota existente para acentuá-la; toque no &gt; preto para retirar o acento. Em notas simultâneas, selecione o instrumento que deseja acentuar.</p>
@@ -254,7 +259,6 @@ button,select,input{touch-action:manipulation}
   </details>
   <p class="s" id="cloudStatus" role="status" aria-live="polite" style="margin:6px 0 9px">Configure o Google Drive uma única vez neste navegador.</p>
   <div class="bar">
-    <label>Repetições do áudio <select id="publishLoops"><option value="1">1 vez</option><option value="2" selected>2 vezes</option><option value="4">4 vezes</option></select></label>
     <button type="button" id="cloudList">Áudios publicados</button>
   </div>
   <div id="cloudFiles" class="hide" style="margin-top:9px"></div>
@@ -1850,6 +1854,24 @@ function setSub(m,b,v){var st=0;for(var i=0;i<b;i++)st+=m.subs[i];var os=m.subs[
   for(var h=0;h<os;h++){var j=Math.min(v-1,Math.round(h*v/os));if(oldHands[st+h]&&!marks[j])marks[j]=oldHands[st+h];}
   m.hands=oldHands.slice(0,st).concat(marks,oldHands.slice(st+os));ensureHands(m);
 }
+// Aumenta somente a resolução de edição, sem criar notas nem deslocar os ataques.
+function nextFineSub(v){return v===1||v===2?4:v===3?6:v===4?8:v;}
+function refineBeat(m,b,v){
+  var old=m.subs[b];if(v===old||v%old!==0)return false;
+  var start=0;for(var i=0;i<b;i++)start+=m.subs[i];
+  var factor=v/old,hands=ensureHands(m).slice(),newHands=new Array(v).fill(0);
+  m.rows=m.rows.map(function(row){var a=new Array(v).fill(0);for(var j=0;j<old;j++)a[j*factor]=row[start+j];return row.slice(0,start).concat(a,row.slice(start+old));});
+  for(var j=0;j<old;j++)newHands[j*factor]=hands[start+j];
+  m.hands=hands.slice(0,start).concat(newHands,hands.slice(start+old));m.subs[b]=v;
+  if(m.mem)m.mem[b]=undefined;ensureHands(m);return true;
+}
+function refineLineGrid(index){
+  if(student||!Number.isInteger(index)||!S[index])return false;
+  var m=S[index],changed=false;
+  m.subs.forEach(function(v,b){if(refineBeat(m,b,nextFineSub(v)))changed=true;});
+  if(!changed)return false;
+  sel=index;typeChoiceMeasure=null;handMessages.delete(m);refresh();return true;
+}
 function bw(s){return Math.max(s*16,48)*scl}
 function mw(m){return m.subs.reduce(function(a,s){return a+bw(s)},0)}
 function tup(t,s){return TS[t][3]?(s==2||s==4):(s==3||s==6)}
@@ -1892,23 +1914,26 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
   var W=X0+w+10,pad=(!student||hasAccent)?40:22,H=135+pad-22+(showHands?16:0),labelY=(!student||hasAccent)?-28:-12,g='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><g transform="translate(0,'+pad+')">';
   [40,50,60,70,80].forEach(function(y){g+='<line x1="8" x2="'+(X0+w)+'" y1="'+y+'" y2="'+y+'" stroke="#222"/>'});
   g+='<rect x="14" y="40" width="3" height="40" fill="#222"/><rect x="20" y="40" width="3" height="40" fill="#222"/><rect class="ph" x="0" y="12" width="16" height="76" fill="#0FB5F2" opacity="0"/>';
+  if(!student)g+='<rect class="drag-target" x="0" y="12" width="16" height="95" rx="3" fill="#0FB5F2" opacity="0"/>';
+
   var x=x0;if(sy==0){var tp=TS[S[0].t][0].split('/'),tf=' text-anchor="middle" font-size="25" font-weight="700" font-family="Georgia,serif" fill="#222">';g+='<text x="42" y="59"'+tf+tp[0]+'</text><text x="42" y="79"'+tf+tp[1]+'</text>';}
   for(var mi=i0;mi<j0;mi++){
-    var m=S[mi],info={sy:sy,cells:[]},ci=0;
+    var m=S[mi],info={sy:sy,cells:[],beats:[]},ci=0;
     if(m.rs){g+=bar(x,3);x+=14;}
     var me=m.rows.every(function(a){return a.every(function(v){return !v})});
     g+=kindControl(m,mi,x+3,labelY);
     for(var b=0;b<m.subs.length;b++){
-      var sub=m.subs[b],cw=bw(sub)/sub,cols=[],hn=[];
+      var sub=m.subs[b],cw=bw(sub)/sub,cols=[],hn=[];info.beats.push({x:x,w:cw*sub,sub:sub,first:ci});
       for(var q=0;q<sub;q++,ci++){
         var cx=x+q*cw+cw/2,ymin=999,ymax=-1,accented=false;info.cells.push({x:x+q*cw,w:cw});
         g+='<text x="'+cx+'" y="104" text-anchor="middle" font-size="'+(q==0?12:(sub==8?8:10))+'" font-weight="'+(q==0?700:400)+'" fill="#666">'+(q==0?(b+1):CNT[sub][q])+'</text>';
+        if(!student)g+='<rect class="hit count-hit" data-m="'+mi+'" data-c="'+ci+'" x="'+(x+q*cw)+'" y="91" width="'+cw+'" height="17"><title>Inserir ou apagar na posição da contagem</title></rect>';
         if(showHands&&handNote(m,ci)){
           var hv=m.hands&&m.hands[ci]||0,letter=handLabel(hv),edit=!student;
           if(letter||edit)g+='<text class="hand-mark" x="'+cx+'" y="120" text-anchor="middle" font-size="14" fill="'+(letter?'#222':'#a6b1b7')+'">'+(letter||'·')+'</text>';
           if(!student&&(edit||letter))g+='<rect class="hit hand-hit" data-hand="1" data-m="'+mi+'" data-c="'+ci+'" x="'+(x+q*cw)+'" y="108" width="'+cw+'" height="19" rx="2"><title>Alternar D, E e vazio</title></rect>';
         }
-        if(!student)g+='<rect class="hit" data-m="'+mi+'" data-c="'+ci+'" x="'+(x+q*cw)+'" y="12" width="'+cw+'" height="76"/>';
+        if(!student)g+='<rect class="hit free-hit" data-free="1" data-m="'+mi+'" data-c="'+ci+'" x="'+(x+q*cw)+'" y="7" width="'+cw+'" height="84"/>';
         for(var r=0;r<NR;r++){
           if(m.rows[r][ci]){var note=m.rows[r][ci];if(note===2)accented=true;
             ymin=Math.min(ymin,ys[r]);ymax=Math.max(ymax,ys[r]);var y=ys[r];
@@ -1923,7 +1948,8 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
               for(var h=0;h<NR;h++){if(h===r||!m.rows[h][ci])continue;var hy=ys[h];
                 if(hy<y)hitTop=Math.max(hitTop,(hy+y)/2);
                 else if(hy>y)hitBottom=Math.min(hitBottom,(hy+y)/2);}
-              g+='<rect class="hit" data-r="'+r+'" data-m="'+mi+'" data-c="'+ci+'" x="'+(x+q*cw)+'" y="'+hitTop+'" width="'+cw+'" height="'+(hitBottom-hitTop)+'"/>';}
+              var hitWidth=Math.min(cw,note===3?16:12);
+              g+='<rect class="hit" data-r="'+r+'" data-m="'+mi+'" data-c="'+ci+'" x="'+(cx-hitWidth/2)+'" y="'+hitTop+'" width="'+hitWidth+'" height="'+(hitBottom-hitTop)+'"/>';}
           }
         }
         if(ymax>=0)cols.push({k:q,sx:cx+5,cx:cx,ymin:ymin,ymax:ymax,accented:accented});hn[q]=ymax>=0;
@@ -1956,6 +1982,7 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
     if(m.re)x+=10;g+=bar(x,m.re?2:(mi==S.length-1?1:0));
     LAY[mi]=info;
   }
+  if(!student)g+='<circle class="free-preview" cx="0" cy="0" r="4.2" fill="#0FB5F2" opacity="0"/>';
   return g+'</g></svg>';
 }
 // Comandos por linha, exclusivos do editor. No PDF e no modo aluno, system() gera apenas a pauta.
@@ -1965,7 +1992,9 @@ function lineToolbar(i){
   var n=i+1;
   var instruments=INS.map(function(ins){var on=ins[1]===tool;return '<button type="button" data-line-tool="'+ins[1]+'" data-tool-index="'+i+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+ins[0]+'</button>';}).join('');
   var arts=[[1,'Normal'],[2,'&gt; Acento'],[3,'( ♪ ) Fantasma']].map(function(a){var on=a[0]===art;return '<button type="button" data-line-art="'+a[0]+'" data-tool-index="'+i+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+a[1]+'</button>';}).join('');
-  return '<div class="line-toolbar"><div class="line-instruments" role="group" aria-label="Instrumentos da linha '+n+'">'+instruments+'</div><div class="line-articulations" role="group" aria-label="Articulação da linha '+n+'"><span class="art-label">Articulação</span>'+arts+'</div>'+lineHands(i)+'</div>';
+  var canRefine=S[i].subs.some(function(v){return nextFineSub(v)!==v;});
+  var grid='<button type="button" class="line-refine" data-line-refine="'+i+'" title="Mais posições para contratempos e subdivisões, sem alterar as notas existentes"'+(canRefine?'':' disabled')+'>'+(canRefine?'Refinar grade':'Grade máxima')+'</button>';
+  return '<div class="line-toolbar"><div class="line-instruments" role="group" aria-label="Instrumentos da linha '+n+'">'+instruments+'</div><div class="line-articulations" role="group" aria-label="Articulação da linha '+n+'"><span class="art-label">Articulação</span>'+arts+grid+'</div>'+lineHands(i)+'</div>';
 }
 function syncLineTools(){
   $('stage').querySelectorAll('button[data-line-tool],button[data-line-art]').forEach(function(b){
@@ -2019,23 +2048,133 @@ function panel(){
   $('beats').innerHTML=b;
 }
 function refresh(){panel();render();}
-var drag=null,dragged=false;
-$('stage').addEventListener('pointerdown',function(e){var d=e.target.dataset;if(student||d.r===undefined||d.c===undefined)return;
-  drag={r:+d.r,m:+d.m,c:+d.c,x:e.clientX,on:false,tm:-1,tc:-1};try{e.target.setPointerCapture(e.pointerId)}catch(x){}});
-$('stage').addEventListener('pointermove',function(e){if(!drag)return;
-  if(!drag.on&&Math.abs(e.clientX-drag.x)<8)return;drag.on=true;
-  var t=document.elementFromPoint(e.clientX,e.clientY),d=t&&t.dataset;
-  if(d&&d.c!==undefined&&d.hand===undefined){drag.tm=+d.m;drag.tc=+d.c;showPH(drag.tm,drag.tc);}});
-function endDrag(e){if(!drag)return;var g=drag;drag=null;if(!g.on)return;
-  dragged=true;setTimeout(function(){dragged=false},60);showPH(-1,0);
-  if(e.type=='pointercancel'||g.tm<0||(g.tm==g.m&&g.tc==g.c))return;
-  var note=S[g.m].rows[g.r][g.c];if(!note)return;
-  var source=S[g.m],dest=S[g.tm],mark=g.r<8?ensureHands(source)[g.c]:0;
-  S[g.m].rows[g.r][g.c]=0;var tr=dest.rows;tr[g.r][g.tc]=note;
-  if(mark&&!handNote(source,g.c)){ensureHands(dest);if(!dest.hands[g.tc])dest.hands[g.tc]=mark;}
-  if(g.r==1)tr[2][g.tc]=0;else if(g.r==2)tr[1][g.tc]=0;
-  render();if(!playing)hit(g.r,note);}
-$('stage').addEventListener('pointerup',endDrag);$('stage').addEventListener('pointercancel',endDrag);
+// Arraste por coordenadas SVG: funciona sobre a pauta, barras e a linha de contagem.
+var drag=null,dragged=false,dragSuppressTimer=null;
+function locateStaffPoint(x,y,preferred){
+  var staves=$('stage').querySelectorAll('.score-staff');
+  for(var i=0;i<staves.length;i++){
+    var staff=staves[i],mi=+staff.dataset.staffIndex,layout=LAY[mi],svg=staff.querySelector('svg');
+    if(!layout||!svg||(preferred!==undefined&&mi!==preferred))continue;
+    var box=staff.getBoundingClientRect(),sb=svg.getBoundingClientRect();
+    if(x<Math.max(box.left,sb.left)||x>Math.min(box.right,sb.right)||y<Math.max(box.top,sb.top)||y>Math.min(box.bottom,sb.bottom))continue;
+    var sx;
+    try{var point=svg.createSVGPoint();point.x=x;point.y=y;sx=point.matrixTransform(svg.getScreenCTM().inverse()).x;}
+    catch(e){var vb=svg.viewBox&&svg.viewBox.baseVal;if(!vb||!sb.width)continue;sx=vb.x+(x-sb.left)*vb.width/sb.width;}
+    if(Number.isFinite(sx))return {m:mi,x:sx};
+  }
+  return null;
+}
+function locateDragCell(x,y){
+  var point=locateStaffPoint(x,y);
+  if(!point)return null;
+  var layout=LAY[point.m];
+  for(var c=0;c<layout.cells.length;c++){var q=layout.cells[c];if(point.x>=q.x&&point.x<q.x+q.w)return {m:point.m,c:c};}
+  return null;
+}
+// Encaixe rítmico invisível: mantém as posições antigas como âncoras e
+// cria posições entre elas usando a menor subdivisão capaz de representá-las.
+function freeNotePosition(mi,x){
+  var layout=LAY[mi],m=S[mi];if(!layout||!m||!layout.beats)return null;
+  for(var b=0;b<layout.beats.length;b++){
+    var beat=layout.beats[b];if(x<beat.x||x>=beat.x+beat.w)continue;
+    var sub=beat.sub,max=(sub===3||sub===6)?6:8,ratio=max/sub,cw=beat.w/sub;
+    var first=beat.x+cw/2,last=first+(sub-1)*cw,lastFine=(sub-1)*ratio,p;
+    if(x<=first)p=0;
+    else if(x<=last)p=Math.round((x-first)/cw*ratio);
+    else if(ratio>1)p=lastFine+Math.round((x-last)/(cw/2)*(ratio-1));
+    else p=lastFine;
+    p=Math.max(0,Math.min(max-1,p));
+    // Evita subdividir um pulso quando já existe uma posição musical equivalente.
+    var targetSub=sub;
+    while((p*targetSub)%max!==0&&targetSub<max)targetSub*=2;
+    if(targetSub>max)targetSub=max;
+    var offset=p*targetSub/max;
+    var previewX=p<=lastFine?first+p*cw/ratio:last+(p-lastFine)/(ratio-1)*cw*.45;
+    return {m:mi,b:b,sub:targetSub,offset:offset,x:previewX};
+  }
+  return null;
+}
+function placeFreeNote(pos,r,articulation){
+  if(student||!pos||!S[pos.m]||!Number.isInteger(r)||r<0||r>=NR||[1,2,3].indexOf(articulation)<0)return null;
+  var m=S[pos.m],old=m.subs[pos.b];
+  if(!old||SUBS.indexOf(pos.sub)<0||pos.sub%old!==0||!Number.isInteger(pos.offset)||pos.offset<0||pos.offset>=pos.sub)return null;
+  if(pos.sub!==old&&!refineBeat(m,pos.b,pos.sub))return null;
+  var c=pos.offset;for(var i=0;i<pos.b;i++)c+=m.subs[i];
+  var note=m.rows[r][c]?0:articulation;m.rows[r][c]=note;
+  if(note){if(r===1)m.rows[2][c]=0;else if(r===2)m.rows[1][c]=0;}
+  ensureHands(m);handMessages.delete(m);sel=pos.m;typeChoiceMeasure=null;
+  return {note:note,r:r,c:c};
+}
+function showFreePreview(pos){
+  var markers=$('stage').querySelectorAll('.free-preview');markers.forEach(function(el){el.setAttribute('opacity','0');});
+  if(!pos||!LAY[pos.m])return;
+  var el=markers[LAY[pos.m].sy];if(el){el.setAttribute('cx',pos.x);el.setAttribute('cy',ys[tool]);el.setAttribute('opacity','.65');}
+}
+function canMoveNote(source,r,c,dest,tc){
+  if(!source||!dest||!Number.isInteger(r)||r<0||r>=NR||!Number.isInteger(c)||c<0||c>=cells(source)||!Number.isInteger(tc)||tc<0||tc>=cells(dest)||!source.rows[r][c])return false;
+  if(source===dest&&c===tc)return false;
+  // Não sobrescrever uma nota já escrita; bumbo/caixa/chimbal simultâneos seguem permitidos.
+  if(dest.rows[r][tc]||(r===1&&dest.rows[2][tc])||(r===2&&dest.rows[1][tc]))return false;
+  return true;
+}
+function moveScoreNote(source,r,c,dest,tc){
+  if(student||!canMoveNote(source,r,c,dest,tc))return false;
+  var note=source.rows[r][c],mark=r<8?ensureHands(source)[c]:0;
+  source.rows[r][c]=0;dest.rows[r][tc]=note;
+  if(mark&&!handNote(source,c)){ensureHands(dest);if(!dest.hands[tc])dest.hands[tc]=mark;}
+  ensureHands(source);if(dest!==source)ensureHands(dest);
+  handMessages.delete(source);handMessages.delete(dest);
+  return note;
+}
+function showDragTarget(target,allowed){
+  var marks=$('stage').querySelectorAll('.drag-target');
+  marks.forEach(function(el){el.setAttribute('opacity','0');});
+  if(!target||!LAY[target.m])return;
+  var layout=LAY[target.m],c=layout.cells[target.c],el=marks[layout.sy];
+  if(el&&c){el.setAttribute('x',c.x);el.setAttribute('width',c.w);el.setAttribute('fill',allowed?'#0FB5F2':'#E37458');el.setAttribute('opacity','.28');}
+}
+function suppressDragClick(){
+  dragged=true;clearTimeout(dragSuppressTimer);dragSuppressTimer=setTimeout(function(){dragged=false},380);
+}
+$('stage').addEventListener('pointerdown',function(e){
+  if(drag)return;
+  // Um novo toque intencional não deve ser bloqueado pelo arraste anterior.
+  dragged=false;clearTimeout(dragSuppressTimer);
+  var d=e.target.dataset;if(student||!d||d.r===undefined||d.c===undefined||e.button>0)return;
+  var m=S[+d.m],r=+d.r,c=+d.c;
+  if(!m||!m.rows[r]||!m.rows[r][c])return;
+  drag={source:m,r:r,c:c,x:e.clientX,y:e.clientY,id:e.pointerId,on:false,target:null};
+  try{e.target.setPointerCapture(e.pointerId)}catch(err){}
+});
+$('stage').addEventListener('pointermove',function(e){
+  if(!drag){
+    var d=e.target.dataset;
+    if(!student&&e.pointerType!=='touch'&&d&&d.free!==undefined){var pt=locateStaffPoint(e.clientX,e.clientY,+d.m);showFreePreview(pt?freeNotePosition(pt.m,pt.x):null);}
+    else showFreePreview(null);
+    return;
+  }
+  if(e.pointerId!==drag.id)return;
+  showFreePreview(null);
+  if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return;
+  drag.on=true;if(e.cancelable)e.preventDefault();
+  var target=locateDragCell(e.clientX,e.clientY);drag.target=target;
+  showDragTarget(target,target&&canMoveNote(drag.source,drag.r,drag.c,S[target.m],target.c));
+},{passive:false});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  var g=drag;drag=null;showDragTarget(null,false);
+  // Mesmo que o browser não tenha entregado pointermove, considere o deslocamento final.
+  var moved=g.on||Math.hypot(e.clientX-g.x,e.clientY-g.y)>=4;
+  if(!moved)return;suppressDragClick();
+  if(e.type!=='pointerup'||student||S.indexOf(g.source)<0)return;
+  var target=locateDragCell(e.clientX,e.clientY);if(!target)return;
+  var note=moveScoreNote(g.source,g.r,g.c,S[target.m],target.c);if(!note)return;
+  sel=target.m;typeChoiceMeasure=null;refresh();if(!playing)hit(g.r,note);
+}
+$('stage').addEventListener('pointerup',endDrag);
+$('stage').addEventListener('pointercancel',endDrag);
+$('stage').addEventListener('pointerleave',function(){showFreePreview(null);});
+$('stage').addEventListener('lostpointercapture',function(e){if(drag&&drag.id===e.pointerId){var moved=drag.on;drag=null;showDragTarget(null,false);if(moved)suppressDragClick();}});
 function changeMeasureType(index,kind){
   var m=S[index];if(student||!m||(kind!==0&&kind!==1))return;
   m.k=kind;sel=index;typeChoiceMeasure=null;refresh();
@@ -2062,6 +2201,8 @@ $('stage').addEventListener('keydown',function(e){
 });
 $('stage').addEventListener('click',function(e){
   var d=e.target.dataset;if(student||dragged)return;
+  var refine=e.target.closest&&e.target.closest('button[data-line-refine]');
+  if(refine){refineLineGrid(+refine.dataset.lineRefine);return;}
   var linePlay=e.target.closest&&e.target.closest('button[data-line-play]');
   if(linePlay){toggleLine(+linePlay.dataset.linePlay);return;}
   var handAction=e.target.closest&&e.target.closest('button[data-hand-action]');
@@ -2090,6 +2231,10 @@ $('stage').addEventListener('click',function(e){
     return;
   }
   if(d.c===undefined){if(wasChoosing)render();return;}
+  if(d.free!==undefined&&d.r===undefined){
+    var pt=locateStaffPoint(e.clientX,e.clientY,+d.m),pos=pt&&freeNotePosition(pt.m,pt.x),placed=pos&&placeFreeNote(pos,tool,art);
+    if(placed){refresh();if(placed.note&&!playing)hit(placed.r,placed.note);return;}
+  }
   var r=d.r!==undefined?+d.r:tool,m=S[+d.m],c=+d.c,prev=m.rows[r][c];
   // A cabeça da nota é sempre um alternador, independente da articulação.
   // As articulações de notas existentes são editadas pelo símbolo acima.
@@ -2787,7 +2932,7 @@ function cloudStatus(t,warn){var el=$('cloudStatus');el.textContent=t;el.classLi
 function driveHasToken(){return !!driveToken&&Date.now()<driveExpires-60000;}
 function cloudLock(on){
   cloudBusy=on;
-  ['cloudSave','cloudLogin','cloudLogout','cloudList','pdf','mk','driveClientId','publishLoops'].forEach(function(id){$(id).disabled=on;});
+  ['cloudSave','cloudLogin','cloudLogout','cloudList','pdf','mk','driveClientId'].forEach(function(id){$(id).disabled=on;});
 }
 function safeDriveClientId(value){
   value=String(value||'').trim();
@@ -2796,7 +2941,7 @@ function safeDriveClientId(value){
 }
 function persistCloud(){
   // O ID OAuth é público. A autorização fica somente em memória: nenhuma senha ou token gravado.
-  try{localStorage.setItem(DRIVE_KEY,JSON.stringify({clientId:driveConfig,loops:+$('publishLoops').value||2}));return true;}
+  try{localStorage.setItem(DRIVE_KEY,JSON.stringify({clientId:driveConfig}));return true;}
   catch(e){return false;}
 }
 function showDriveAccount(){
@@ -2820,7 +2965,7 @@ function googleLibrary(){
 }
 function restoreCloud(){
   var previous=driveConfig;driveConfig=null;
-  try{var data=JSON.parse(localStorage.getItem(DRIVE_KEY)||'null');if(data){if(data.clientId)driveConfig=safeDriveClientId(data.clientId);if([1,2,4].includes(data.loops))$('publishLoops').value=String(data.loops);}}catch(e){}
+  try{var data=JSON.parse(localStorage.getItem(DRIVE_KEY)||'null');if(data){if(data.clientId)driveConfig=safeDriveClientId(data.clientId);}}catch(e){}
   if(previous!==driveConfig)resetDriveToken();
   if(driveConfig){$('driveClientId').value=driveConfig;googleLibrary().catch(function(){});}
   $('cloudSettings').open=!driveConfig||!driveHasToken();showDriveAccount();
@@ -2907,9 +3052,8 @@ $('cloudLogout').onclick=function(){
   if(cloudBusy)return;
   resetDriveToken();driveConnectAttempt++;showDriveAccount();$('cloudSettings').open=true;$('cloudFiles').classList.add('hide');
 };
-$('publishLoops').onchange=persistCloud;
 function lessonPublishSignature(){
-  return JSON.stringify({version:'mp3-128-v1',title:$('pt').value.trim(),score:enc(),bpm:+$('bpm').value||80,loops:+$('publishLoops').value||2,metro:$('met').checked,click:+$('cvol').value||0});
+  return JSON.stringify({version:'mp3-128-v1',title:$('pt').value.trim(),score:enc(),bpm:+$('bpm').value||80,loops:1,metro:$('met').checked,click:+$('cvol').value||0});
 }
 function slugTitle(title){
   return (title||'aula-de-bateria').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,55)||'aula-de-bateria';
