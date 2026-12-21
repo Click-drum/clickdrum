@@ -49,6 +49,7 @@ button,select,input{touch-action:manipulation}
 .hit[data-r]{cursor:pointer;touch-action:none}.hit[data-r]:hover{fill:rgba(220,38,38,.15)}.hit[data-r]:active{cursor:grabbing}
 .hit.accent-hit{cursor:pointer;touch-action:manipulation}.hit.accent-hit:hover{fill:rgba(220,38,38,.15)}
 .hand-mark{pointer-events:none;font-weight:700}.hit.hand-hit{cursor:pointer;touch-action:manipulation}.hit.hand-hit:hover{fill:rgba(15,181,242,.18)}
+.kind-control{cursor:pointer;touch-action:manipulation;outline:none}.kind-control rect{fill:#eaf7fd;stroke:#b6dce9;stroke-width:.8}.kind-control:hover rect,.kind-control:focus rect{fill:#c9edfb;stroke:#0a7ea8}.kind-control text{fill:#096784;pointer-events:none}.kind-control.kind-selected rect{fill:#0a7ea8;stroke:#0a7ea8}.kind-control.kind-selected text{fill:#fff}
 #sheet{display:none;background:#fff;color:#111;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .sh-head{background:#0b0e10;color:#fff;border-radius:14px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:4px solid #0FB5F2}
 .sh-head h2{margin:0;font-size:24px;letter-spacing:.2px}.sh-head small{color:#9fdcf5;font-size:12px}
@@ -87,24 +88,24 @@ button,select,input{touch-action:manipulation}
 .sh-page+.sh-page{break-before:page;page-break-before:always}
 .sh-exh b{white-space:nowrap}
 @media print{
-  @page{size:A4 portrait;margin:12mm}
+  @page{size:A4 portrait;margin:0}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html,body{margin:0!important;padding:0!important;background:#fff!important}
   body.printing main{display:none!important}
   body.printing #sheet{display:block!important;width:100%;margin:0;padding:0}
-  /* Cinco linhas por folha; a área do QR mantém o tamanho necessário para leitura. */
-  .sh-page{width:100%;height:270mm;box-sizing:border-box;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid}
+  /* Seis linhas por folha. Margem interna: elimina o cabeçalho/rodapé automático nos navegadores que respeitam @page. */
+  .sh-page{width:100%;height:296mm;padding:9mm 10mm;box-sizing:border-box;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid}
   .sh-head,.sh-qrfooter,.sh-ft{flex:none}
-  .sh-head{padding:3mm 4mm;border-radius:3mm;gap:3mm}
-  .sh-head h2{font-size:19px;line-height:1.15}
+  .sh-head{padding:2mm 4mm;border-radius:3mm;gap:3mm}
+  .sh-head h2{font-size:18px;line-height:1.15}
   .sh-head small{font-size:11px}
-  .sh-lines{flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:1.5mm;margin:2mm 0;break-inside:avoid;page-break-inside:avoid}
-  .sh-ex{min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:0.3mm;margin:0;padding:1mm 2mm;border-width:1px;border-radius:2mm;break-inside:avoid;page-break-inside:avoid}
+  .sh-lines{flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:1mm;margin:1.5mm 0;break-inside:avoid;page-break-inside:avoid}
+  .sh-ex{min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:0.1mm;margin:0;padding:0.7mm 2mm;border-width:1px;border-radius:2mm;break-inside:avoid;page-break-inside:avoid}
   .sh-exh{gap:6px;margin:0;flex-wrap:nowrap;line-height:1.15}
-  .sh-exh b{padding:2px 9px;font-size:12px}
+  .sh-exh b{padding:1px 8px;font-size:11px}
   .sh-exh span{padding:1px 6px;font-size:10px}
   .sh-ex svg{display:block;width:100%!important;height:100%!important;min-width:0;min-height:0;max-height:none}
-  .sh-qrfooter{gap:4mm;padding:1mm 2mm;margin:0}
+  .sh-qrfooter{gap:4mm;padding:0.5mm 2mm;margin:0}
   .sh-qrfooter strong{font-size:14px}
   .sh-qrfooter p{font-size:11px}
   .sh-ft{margin-top:1mm;font-size:10px;line-height:1.2}
@@ -165,7 +166,7 @@ button,select,input{touch-action:manipulation}
 <div class="card ed">
   <div class="bar">
     <button id="pv" title="Compasso anterior">◀</button><label>Compasso <select id="sel"></select></label><button id="nx" title="Próximo compasso">▶</button>
-    <button id="add">+ Novo</button><button id="addl">+ Nova linha</button><button id="dup">Duplicar</button><button id="del">Remover</button>
+    <button id="add">+ NOVA LINHA</button><button id="dup">Duplicar</button><button id="del">Remover</button>
   </div>
   <div class="bar" style="margin-top:10px">
     <label>Tipo <select id="kd"><option value="0">Ritmo</option><option value="1">Virada</option></select></label><label><input type="checkbox" id="rs"> ‖: início</label><label><input type="checkbox" id="re"> :‖ fim</label><label>Notas do compasso <select id="all"></select></label>
@@ -180,7 +181,7 @@ button,select,input{touch-action:manipulation}
 </div>
 
 <div class="card">
-  <p class="s ed" style="margin:0 0 8px">Escolha o instrumento e a articulação, depois toque na pauta. <b>Arraste a nota</b> para mudar sua posição.</p>
+  <p class="s ed" style="margin:0 0 8px">Escolha o instrumento e a articulação, depois toque na pauta. <b>Arraste a nota</b> para mudar sua posição. Toque em Ritmo ou Virada na linha para alterar o tipo.</p>
   <div class="pal ed" id="pal"></div>
   <div class="ed" style="margin-bottom:9px">
     <div class="bar" style="gap:6px;align-items:center"><b style="font-size:.85rem;color:var(--mut)">Articulação</b><div class="pal" id="art" role="group" aria-label="Articulação da nota" style="margin:0">
@@ -212,7 +213,7 @@ button,select,input{touch-action:manipulation}
   <label style="margin-top:10px;display:block">Endereço publicado do Click Drum (HTTPS)
     <input id="base" type="url" placeholder="https://usuario.github.io/click-drum/" style="width:100%;margin-top:4px" autocomplete="url"></label>
   <div class="bar" style="margin-top:10px"><button class="p" id="pdf">📄 Gerar PDF com QR Code</button><button id="mk">Gerar QR Code</button></div>
-  <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0">A4 vertical, até cinco compassos por página, um por linha, com acesso ao áudio no rodapé. Selecione A4 e desative cabeçalhos e rodapés do navegador ao imprimir.</p>
+  <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0">A4 vertical, até seis compassos por página, um por linha, com QR Code no rodapé. Se o navegador exibir data, hora ou endereço, desative Cabeçalhos e rodapés nas opções de impressão.</p>
   <div id="qr" class="hide"></div>
   <input id="link" readonly class="hide" aria-label="Link da aula">
   <p class="s" id="qrhelp" style="margin-top:8px"></p>
@@ -1730,7 +1731,7 @@ var SUBS=[1,2,3,4,6,8];
 var SUBN={1:'♩ Semínima (1 por tempo)',2:'♪ Colcheias (2 por tempo)',3:'Tercina (3 por tempo)',4:'♬ Semicolcheias (4 por tempo)',6:'Sextina (6 por tempo)',8:'Fusas (8 por tempo)'};
 var CNT={1:['1'],2:['1','&'],3:['1','la','li'],4:['1','e','&','a'],6:['1','e','la','&','le','li'],8:['1','ti','e','ti','&','ti','a','ti']};
 var BL={1:0,2:1,3:1,4:2,6:2,8:3};
-var AV=360,scl=1,S=[],sel=0,LAY=[],student=false,playing=false,timer=null,F=[],k=0,next=0;
+var AV=360,scl=1,S=[],sel=0,LAY=[],student=false,playing=false,timer=null,F=[],k=0,next=0,typeChoiceMeasure=null;
 var $=function(i){return document.getElementById(i)};
 function cells(m){return m.subs.reduce(function(a,b){return a+b},0)}
 function fit(m){var n=cells(m);m.rows=[];for(var r=0;r<NR;r++)m.rows.push(new Array(n).fill(0));m.hands=new Array(n).fill(0);}
@@ -1789,6 +1790,21 @@ function rst(t,cx,d){var o='<g transform="translate('+cx+',0)" stroke="#222" fil
   return o+'</g>';}
 function bar(x,t){var l=function(a,w){return '<line x1="'+a+'" x2="'+a+'" y1="40" y2="80" stroke="#222" stroke-width="'+w+'"/>'},d=function(a){return '<circle cx="'+a+'" cy="55" r="1.7" fill="#222"/><circle cx="'+a+'" cy="65" r="1.7" fill="#222"/>'};
   return t==0?l(x,1):t==1?l(x-5,1)+l(x,3.5):t==2?l(x-5,1)+l(x,3.5)+d(x-10):l(x,3.5)+l(x+5,1)+d(x+10);}
+// Seletor local de tipo: só o professor pode alterar. A partitura do aluno permanece sem controles.
+function kindControl(m,mi,x,y){
+  var label=(mi+1)+' · '+(m.k?'Virada':'Ritmo');
+  if(student)return '<text data-mn="'+mi+'" x="'+x+'" y="'+y+'" font-size="11" font-weight="700" fill="#888">'+label+'</text>';
+  var top=y-10,h=20;
+  if(typeChoiceMeasure===m){
+    var g='<text data-mn="'+mi+'" x="'+x+'" y="'+y+'" font-size="11" font-weight="700" fill="#096784">'+(mi+1)+' ·</text>';
+    ['Ritmo','Virada'].forEach(function(name,n){
+      var bx=x+24+n*69,on=Number(m.k||0)===n;
+      g+='<g class="kind-control'+(on?' kind-selected':'')+'" role="button" tabindex="0" aria-label="Compasso '+(mi+1)+': escolher '+name+'" aria-pressed="'+on+'" data-kind-value="'+n+'" data-kind-mi="'+mi+'"><rect x="'+bx+'" y="'+top+'" width="65" height="'+h+'" rx="4"/><text x="'+(bx+32.5)+'" y="'+(y+4)+'" font-size="12" font-weight="700" text-anchor="middle">'+name+'</text></g>';
+    });
+    return g;
+  }
+  return '<g class="kind-control" role="button" tabindex="0" aria-label="Compasso '+(mi+1)+': '+(m.k?'Virada':'Ritmo')+'. Alterar tipo" aria-expanded="false" data-kind-mi="'+mi+'" data-kind-open="1"><rect x="'+(x-3)+'" y="'+top+'" width="100" height="'+h+'" rx="4"/><text data-mn="'+mi+'" x="'+(x+4)+'" y="'+(y+4)+'" font-size="12" font-weight="700">'+label+' ▾</text></g>';
+}
 function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
   var hasAccent=false,hasGhost=false,showHands=handsEditOpen();
   for(z=i0;z<j0;z++){ex+=(S[z].rs?14:0)+(S[z].re?10:0);w+=mw(S[z]);
@@ -1802,8 +1818,8 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
   for(var mi=i0;mi<j0;mi++){
     var m=S[mi],info={sy:sy,cells:[]},ci=0;
     if(m.rs){g+=bar(x,3);x+=14;}
-    var lbl=(mi+1)+' · '+(m.k?'Virada':'Ritmo'),me=m.rows.every(function(a){return a.every(function(v){return !v})});
-    g+='<text data-mn="'+mi+'" x="'+(x+3)+'" y="'+labelY+'" font-size="11" font-weight="700" fill="'+(mi==sel&&!student?'#0a7ea8':'#888')+'" style="cursor:pointer">'+lbl+'</text>';
+    var me=m.rows.every(function(a){return a.every(function(v){return !v})});
+    g+=kindControl(m,mi,x+3,labelY);
     for(var b=0;b<m.subs.length;b++){
       var sub=m.subs[b],cw=bw(sub)/sub,cols=[],hn=[];
       for(var q=0;q<sub;q++,ci++){
@@ -1898,8 +1914,26 @@ function endDrag(e){if(!drag)return;var g=drag;drag=null;if(!g.on)return;
   if(g.r==1)tr[2][g.tc]=0;else if(g.r==2)tr[1][g.tc]=0;
   render();if(!playing)hit(g.r,note);}
 $('stage').addEventListener('pointerup',endDrag);$('stage').addEventListener('pointercancel',endDrag);
+function changeMeasureType(index,kind){
+  var m=S[index];if(student||!m||(kind!==0&&kind!==1))return;
+  m.k=kind;sel=index;typeChoiceMeasure=null;handsStatus('',false);refresh();
+}
+function handleKindControl(target){
+  var el=target.closest&&target.closest('[data-kind-mi]');if(!el||student)return false;
+  var d=el.dataset,i=+d.kindMi,m=S[i];if(!m)return false;
+  if(d.kindValue!==undefined){changeMeasureType(i,+d.kindValue);return true;}
+  if(d.kindOpen!==undefined){sel=i;typeChoiceMeasure=typeChoiceMeasure===m?null:m;handsStatus('',false);refresh();return true;}
+  return false;
+}
+$('stage').addEventListener('keydown',function(e){
+  if(student)return;
+  if(e.key==='Escape'&&typeChoiceMeasure){e.preventDefault();typeChoiceMeasure=null;render();return;}
+  if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-kind-mi]')){e.preventDefault();handleKindControl(e.target);var chosen=document.querySelector('#stage [data-kind-mi="'+sel+'"]');if(chosen)chosen.focus();}
+});
 $('stage').addEventListener('click',function(e){
   var d=e.target.dataset;if(student||dragged)return;
+  if(handleKindControl(e.target))return;
+  var wasChoosing=!!typeChoiceMeasure;typeChoiceMeasure=null;
   if(d.mn!==undefined){sel=+d.mn;handsStatus('',false);refresh();return;}
   if(d.hand!==undefined){var hm=S[+d.m],hc=+d.c;if(hm&&handNote(hm,hc)){ensureHands(hm);hm.hands[hc]=(hm.hands[hc]+1)%3;sel=+d.m;handsStatus('',false);refresh();}return;}
   if(d.accent!==undefined){
@@ -1909,7 +1943,7 @@ $('stage').addEventListener('click',function(e){
     if(am&&acell>=0&&acell<cells(am)){am.rows.forEach(function(row){if(row[acell]===2)row[acell]=1;});render();}
     return;
   }
-  if(d.c===undefined)return;
+  if(d.c===undefined){if(wasChoosing)render();return;}
   var r=d.r!==undefined?+d.r:tool,m=S[+d.m],c=+d.c,prev=m.rows[r][c];
   // Qualquer nota existente é apagada com um clique, sem depender da articulação selecionada.
   var note=prev?0:art;
@@ -1917,15 +1951,13 @@ $('stage').addEventListener('click',function(e){
   if(note){if(r==1)m.rows[2][c]=0;else if(r==2)m.rows[1][c]=0;}
   render();if(note&&!playing)hit(r,note);
 });
-function go(n){sel=Math.max(0,Math.min(S.length-1,n));handsStatus('',false);refresh();var t=document.querySelector('#stage text[data-mn="'+sel+'"]');if(t&&t.scrollIntoView)try{t.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}catch(e){}}
+function go(n){typeChoiceMeasure=null;sel=Math.max(0,Math.min(S.length-1,n));handsStatus('',false);refresh();var t=document.querySelector('#stage text[data-mn="'+sel+'"]');if(t&&t.scrollIntoView)try{t.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}catch(e){}}
 $('sel').onchange=function(){go(+this.value)};$('pv').onclick=function(){go(sel-1)};$('nx').onclick=function(){go(sel+1)};
 $('ts').onchange=function(){var v=+this.value;
   if(S.some(function(m){return m.rows.some(function(a){return a.some(Boolean)})})&&!confirm('Trocar o compasso apaga as notas já escritas. Continuar?')){this.value=S[0].t;return;}
   S=S.map(function(m){var n=mk(v,m.k||0);n.rs=m.rs;n.re=m.re;return n});refresh();};
-$('kd').onchange=function(){var m=S[sel],k=+this.value;m.k=k;
-  if(m.rows.every(function(a){return a.every(function(v){return !v})})){var t=TS[m.t][2];m.subs.forEach(function(s,i){if(s!=t)setSub(m,i,t)});}refresh();};
+$('kd').onchange=function(){changeMeasureType(sel,+this.value);};
 $('rs').onchange=function(){S[sel].rs=this.checked;render();};$('re').onchange=function(){S[sel].re=this.checked;render();};
-$('addl').onclick=function(){if(S.length>=MAXM)return;S.push(mk(S[0].t,0));go(S.length-1);};
 $('all').onchange=function(){var m=S[sel],v=+this.value,lv=+$('last').value,li=m.subs.length-1;
   m.subs.forEach(function(s,i){if(s!=v)setSub(m,i,v)});
   if(lv>0&&li>0&&m.subs[li]!=lv)setSub(m,li,lv);refresh();};
@@ -2145,6 +2177,9 @@ function printStaff(i,first){
   finally{AV=oldAV;scl=oldScl;LAY=oldLay;student=oldStudent;}
   var tmp=document.createElement('div');tmp.innerHTML=v;var c=tmp.firstElementChild;
   c.querySelectorAll('.hit,.ph,text[data-mn]').forEach(function(n){n.remove()});
+  // Aproveitar o espaço que sobrou após retirar o rótulo de edição, sem cortar as notas.
+  var vb=c.getAttribute('viewBox').split(/\s+/).map(Number),trimTop=c.querySelector('.note-accent')?14:7;
+  c.setAttribute('viewBox',[vb[0],vb[1]+trimTop,vb[2],vb[3]-trimTop-3].join(' '));
   c.setAttribute('style','width:100%;height:auto;display:block');c.removeAttribute('width');c.removeAttribute('height');
   return c.outerHTML;
 }
@@ -2159,14 +2194,14 @@ $('pdf').onclick=function(){
   }
   var ttl=esc($('pt').value.trim()||'Exercícios de bateria'),bpm=+$('bpm').value||80,ts=TS[S[0].t][0],
       logo=document.querySelector('header.brand svg').outerHTML,
-      perPage=5,pages=Math.ceil(S.length/perPage),h='';
+      perPage=6,pages=Math.ceil(S.length/perPage),h='';
   for(var pg=0;pg<pages;pg++){
-    h+='<div class="sh-page'+(share?'':' no-qr')+'"><div class="sh-head"><div><h2>'+ttl+'</h2><small>Compasso '+ts+' · ♩ = '+bpm+' BPM</small></div><div style="width:150px;flex:none">'+logo.replace(/width="\d+" height="\d+"/,'width="150" height="52"')+'</div></div><div class="sh-lines">';
+    h+='<div class="sh-page'+(share?'':' no-qr')+'"><div class="sh-head"><div><h2>'+ttl+'</h2><small>Compasso '+ts+' · ♩ = '+bpm+' BPM</small></div><div style="width:132px;flex:none">'+logo.replace(/width="\d+" height="\d+"/,'width="132" height="46"')+'</div></div><div class="sh-lines">';
     for(var i=pg*perPage;i<Math.min(S.length,pg*perPage+perPage);i++){
       h+='<section class="sh-ex"><div class="sh-exh"><b>Exercício '+(i+1)+'</b><span>'+(S[i].k?'Virada':'Ritmo')+'</span><span>♩ = '+bpm+'</span></div>'+printStaff(i,i%perPage===0)+'</section>';
     }
     h+='</div>';
-    if(share)h+='<div class="sh-qrfooter"><div class="qimg" style="width:'+share.mm+'mm">'+share.svg+'</div><div><strong>Ouça e baixe o áudio desta aula</strong><p>Escaneie o QR Code com a câmera do celular.</p><a href="'+esc(share.url)+'">Abrir aula e baixar áudio</a></div></div>';
+    if(share)h+='<div class="sh-qrfooter"><div class="qimg" style="width:'+share.mm+'mm">'+share.svg+'</div><div><strong>Ouça e baixe o áudio desta aula</strong><p>Escaneie o QR Code com a câmera do celular.</p></div></div>';
     h+='<div class="sh-ft">'+(S.some(hasHands)?'D = mão direita · E = mão esquerda · ':'')+'Click · Núcleo de Bateria'+(pages>1?' · '+(pg+1)+'/'+pages:'')+'</div></div>';
   }
   $('sheet').innerHTML=h;document.body.classList.add('printing');
@@ -2580,7 +2615,7 @@ window.addEventListener('resize',resizeGrid,{passive:true});
 window.addEventListener('orientationchange',resizeGrid,{passive:true});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',resizeGrid,{passive:true});
 function boot(){
-  clearWav();student=openShared(location.hash);
+  typeChoiceMeasure=null;clearWav();student=openShared(location.hash);
   if(student){document.querySelectorAll('.ed').forEach(function(e){e.classList.add('hide')});
     $('studentAudio').classList.remove('hide');$('studentLessonTitle').textContent=lessonTitle||'Exercício de bateria';
     var duration=flat().T*60/(+$('bpm').value||80);$('audioLoops').value=duration*2<=300?'2':'1';
