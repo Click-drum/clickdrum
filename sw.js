@@ -1,5 +1,5 @@
 // Click Drum — cache exclusivo deste aplicativo.
-const CACHE = 'clickdrum-pwa-20261221-v12';
+const CACHE = 'clickdrum-pwa-20261221-v14';
 const PREFIX = 'clickdrum-pwa-';
 const SCOPE = new URL(self.registration.scope);
 const INDEX = new URL('index.html', SCOPE).href;
