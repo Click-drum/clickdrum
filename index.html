@@ -191,6 +191,29 @@ button,select,input{touch-action:manipulation}
 .publish-privacy,.account-panel .account-privacy{color:var(--mut);font-size:.76rem;line-height:1.45;margin:8px 0 0}
 .app-footer{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;align-items:center;margin:11px 0 5px;padding:9px;font-size:.78rem;color:var(--mut)}
 .app-footer a,.publish-privacy a,.account-privacy a{color:var(--acct);text-decoration:underline;text-underline-offset:2px}
+.home-intro{padding:10px 2px 16px}
+.home-intro h2{font-size:clamp(1.45rem,3.5vw,2rem);letter-spacing:-.035em;line-height:1.15;margin:0 0 8px}
+.home-intro p{margin:0;color:var(--mut);font-size:.95rem}
+.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-option{display:flex;text-align:left;flex-direction:column;align-items:flex-start;gap:9px;padding:18px;min-height:145px;border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--fg);transition:border-color .15s,background .15s}
+.home-option:hover:not(:disabled){border-color:var(--acc)}
+.home-option:focus-visible,.home-back:focus-visible{outline:3px solid var(--acct);outline-offset:3px}
+.home-option:disabled{opacity:.55;cursor:default}
+.home-option.primary{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.home-option.primary:hover{background:#46c9f7}
+.home-symbol{width:35px;height:35px;display:grid;place-items:center;font-size:1.45rem;line-height:1;font-weight:600;border:1px solid var(--line);border-radius:10px;color:var(--acct)}
+.home-option.primary .home-symbol{color:var(--onacc);border-color:#ffffff80;background:#ffffff45}
+.home-option strong{font-size:1.05rem;line-height:1.15}
+.home-option small{font-size:.83rem;line-height:1.4;color:var(--mut);overflow-wrap:anywhere}
+.home-option.primary small{color:#09384a}
+.home-library{margin-top:14px}
+.home-library h3{margin:0 0 12px;font-size:1.05rem}
+.home-library select{flex:1 1 260px;min-width:0;max-width:100%}
+.home-back{background:var(--card);color:var(--acct);font-size:.85rem;font-weight:650}
+#homeStatus:empty{display:none}
+#homeStatus{margin:10px 0 0}
+#demoNotice{margin-bottom:10px;padding:9px 12px;border-radius:9px;border:1px solid var(--line);font-size:.84rem;color:var(--mut);background:var(--card)}
+@media(max-width:540px){.home-grid{grid-template-columns:1fr;gap:8px}.home-option{min-height:0;padding:13px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:3px 12px;align-items:center}.home-symbol{grid-row:1/3}.home-option strong,.home-option small{grid-column:2}.home-intro{padding-top:5px}.home-library select{flex-basis:100%}}
 .hide{display:none!important}
 </style>
 </head>
@@ -199,6 +222,7 @@ button,select,input{touch-action:manipulation}
 <header class="brand"><svg viewBox="0 0 2935.42 1011.63" width="186" height="64" role="img" aria-label="Click - Núcleo de Bateria" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" fill-rule="nonzero" d="M1958.9 276.27c20.81,0 39.58,-12.53 47.54,-31.77 7.96,-19.23 3.56,-41.36 -11.15,-56.07 -14.72,-14.72 -36.86,-19.12 -56.08,-11.15 -19.23,7.97 -31.76,26.73 -31.76,47.55 0.01,28.41 23.04,51.44 51.46,51.44zm845.15 51.47c28.38,0 51.38,-23.01 51.38,-51.38 0,-28.38 -23,-51.39 -51.38,-51.39 -28.38,0 -51.38,23.01 -51.38,51.39 0,28.38 23.01,51.38 51.38,51.38zm-60.77 -21.14l-133.13 189.8 0 -412.07 -102.92 0 0 589.79 102.87 0 0.04 -0.09 191.78 -329.81c-25.69,-0.81 -47.78,-15.9 -58.64,-37.63zm73.27 367.51l114.35 0 -135.54 -279.77 -63.24 105.5 84.42 174.26zm-206.45 0.02l0.04 0 0 -0.09 -0.04 0.09zm-142.38 -126.83c-47.94,99.11 -161.2,149.57 -268.06,116.96 -88.18,-26.91 -151.68,-106.61 -158.22,-198.58 -7.91,-111.45 66.57,-210.56 173.89,-235.17 102.09,-23.39 206.79,26.86 252.39,121.14l-53.76 31.04c-18.18,10.5 -40.96,5.75 -54.28,-10.47 -31.93,-38.89 -86.28,-55.69 -137.35,-36.58 -40.21,15.04 -69.82,51.06 -76.81,93.42 -10.96,66.51 32.88,127.32 96.53,139.86 57.07,11.24 114.12,-19.46 136.17,-73.28l89.49 51.65zm-474.05 -264.13c-10.23,6.22 -22.22,9.62 -34.76,9.62 -12.7,0 -24.69,-3.52 -34.87,-9.68l-16.66 391.01 102.95 0 -16.66 -390.96zm-127.75 288l0 102.92 -51.46 0c-70.95,-0.21 -128.42,-57.69 -128.62,-128.64l0 -460.45 102.9 0 0 460.45c0.04,14.19 11.53,25.68 25.71,25.72l51.47 0zm-217.78 -375.94l-29.24 16.88c-32.6,18.82 -73.03,19.97 -105.71,1.27 -29.9,-17.1 -64.03,-26.28 -99.11,-26.16 -107.29,-1.26 -195.3,84.69 -196.6,191.98 1.29,107.3 89.3,193.26 196.6,191.99 53.98,0.19 105.69,-21.64 143.21,-60.45l90.85 52.45c-57.28,70.41 -143.3,111.17 -234.06,110.92 -164.13,1.25 -298.22,-130.77 -299.51,-294.9 1.29,-164.14 135.37,-296.16 299.51,-294.89 90.76,-0.25 176.78,40.51 234.06,110.92z"/><path fill="#fff" fill-rule="nonzero" d="M1126.4 781.33c0,-3.39 2.33,-5.93 5.72,-5.93 1.91,0 3.39,0.84 4.45,2.12l86.45 102.97 0 -99.37c0,-3.18 2.33,-5.72 5.51,-5.72 3.18,0 5.51,2.54 5.51,5.72l0 139.84c0,2.97 -2.33,5.72 -5.51,5.72 -3.18,0 -5.51,-2.75 -5.51,-5.72l0 -23.09 -85.6 -102.13 0 125.22c0,2.97 -2.33,5.72 -5.51,5.72 -3.18,0 -5.51,-2.75 -5.51,-5.72l0 -139.63z"/><path fill="#fff" fill-rule="nonzero" d="M1327.71 770.32c1.06,-1.48 2.54,-2.12 4.03,-2.12 2.96,0 5.08,2.55 5.08,5.09 0,1.27 -0.63,2.55 -1.27,3.39l-22.67 27.12c-0.85,1.07 -2.33,1.91 -3.81,1.91 -2.97,0 -5.3,-2.12 -5.3,-4.87 0,-1.27 0.63,-2.33 1.27,-3.18l22.67 -27.33zm-54.03 50.64c0,-2.96 2.12,-5.29 5.3,-5.29 2.96,0 5.29,2.33 5.29,5.29l0 57.85c0,25.64 15.47,38.78 34.75,38.78 19.5,0 34.75,-13.13 34.75,-38.78l0 -57.85c0,-2.96 2.33,-5.29 5.29,-5.29 2.97,0 5.3,2.33 5.3,5.29l0 57.63c0,31.15 -19.92,48.74 -45.35,48.74 -25.21,0 -45.34,-17.59 -45.34,-48.74l0 -57.63z"/><path fill="#fff" fill-rule="nonzero" d="M1398.06 871.17c0,-31.36 24.37,-56.15 55.52,-56.15 17.59,0 32.21,7.63 41.95,19.07 0.85,1.06 1.7,2.75 1.7,4.03 0,2.76 -2.33,4.87 -5.3,4.87 -1.91,0 -2.97,-1.06 -4.45,-2.33 -8.05,-9.53 -19.7,-15.89 -33.9,-15.89 -25,0 -44.92,20.34 -44.92,46.4 0,25.86 19.92,46.41 44.92,46.41 13.98,0 25.85,-6.36 33.9,-16.1 1.27,-1.27 2.54,-2.33 4.45,-2.33 2.97,0 5.3,2.12 5.3,5.09 0,1.06 -0.85,2.76 -1.7,3.81 -9.74,11.44 -24.37,19.29 -41.95,19.29 -31.15,0 -55.52,-24.79 -55.52,-56.16z"/><path fill="#fff" fill-rule="nonzero" d="M1531.56 780.7c0,-2.96 2.12,-5.29 5.3,-5.29 2.97,0 5.3,2.33 5.3,5.29l0 140.48c0,2.97 -2.33,5.51 -5.3,5.51 -3.18,0 -5.3,-2.54 -5.3,-5.51l0 -140.48z"/><path fill="#fff" fill-rule="nonzero" d="M1575.85 871.17c0,-31.36 24.37,-56.15 55.52,-56.15 14.41,0 27.33,5.3 36.87,13.99 1.06,1.06 1.91,2.54 1.91,4.23 0,1.27 -0.43,2.55 -1.91,4.24l-43.01 51.28c-1.06,1.27 -2.33,1.91 -3.81,1.91 -2.97,0 -5.09,-2.12 -5.09,-4.87 0,-1.06 0.42,-2.33 1.27,-3.39l40.68 -47.89c-7.63,-6.78 -17.59,-9.75 -26.91,-9.75 -25,0 -44.92,20.34 -44.92,46.4 0,25.86 19.92,46.41 44.92,46.41 14.2,0 25.85,-6.36 33.9,-16.1 1.48,-1.27 2.76,-2.33 4.45,-2.33 2.97,0 5.3,2.12 5.3,5.09 0,1.06 -0.85,2.76 -1.7,3.81 -9.75,11.44 -24.36,19.29 -41.95,19.29 -31.15,0 -55.52,-24.79 -55.52,-56.16z"/><path fill="#fff" fill-rule="nonzero" d="M1800.67 871.17c0,-25.85 -19.7,-46.4 -44.71,-46.4 -25.01,0 -44.92,20.55 -44.92,46.4 0,25.64 19.92,46.41 44.92,46.41 25,0 44.71,-20.76 44.71,-46.41zm-100.22 0c0,-31.36 24.37,-56.15 55.52,-56.15 31.14,0 55.3,24.79 55.3,56.15 0,31.36 -24.15,56.16 -55.3,56.16 -31.15,0 -55.52,-24.79 -55.52,-56.16z"/><path fill="#fff" fill-rule="nonzero" d="M2001.77 873.08l0 -3.82c-1.06,-25 -20.34,-44.5 -44.71,-44.5 -25.01,0 -44.92,20.34 -44.92,46.4 0,26.06 19.92,46.41 44.92,46.41 24.36,0 43.65,-19.29 44.71,-44.5zm0 30.09c-9.75,14.62 -26.27,24.15 -45.35,24.15 -30.72,0 -54.88,-24.79 -54.88,-56.16 0,-31.36 24.15,-56.15 54.88,-56.15 19.07,0 35.6,9.54 45.35,24.16l0 -58.48c0,-2.96 2.33,-5.29 5.3,-5.29 2.96,0 5.29,2.33 5.29,5.29l0 140.48c0,2.97 -2.33,5.51 -5.29,5.51 -2.97,0 -5.3,-2.54 -5.3,-5.51l0 -18.01z"/><path fill="#fff" fill-rule="nonzero" d="M2046.07 871.17c0,-31.36 24.37,-56.15 55.51,-56.15 14.41,0 27.34,5.3 36.87,13.99 1.06,1.06 1.91,2.54 1.91,4.23 0,1.27 -0.43,2.55 -1.91,4.24l-43.01 51.28c-1.06,1.27 -2.33,1.91 -3.81,1.91 -2.96,0 -5.09,-2.12 -5.09,-4.87 0,-1.06 0.43,-2.33 1.27,-3.39l40.68 -47.89c-7.62,-6.78 -17.59,-9.75 -26.91,-9.75 -25,0 -44.92,20.34 -44.92,46.4 0,25.86 19.92,46.41 44.92,46.41 14.2,0 25.85,-6.36 33.9,-16.1 1.48,-1.27 2.76,-2.33 4.45,-2.33 2.97,0 5.3,2.12 5.3,5.09 0,1.06 -0.85,2.76 -1.7,3.81 -9.74,11.44 -24.37,19.29 -41.95,19.29 -31.14,0 -55.51,-24.79 -55.51,-56.16z"/><path fill="#fff" fill-rule="nonzero" d="M2277.25 914.82c19.7,0 32.21,-13.14 32.21,-29.88 0,-16.74 -13.35,-30.09 -29.88,-30.09l-11.02 0c-2.96,0 -5.09,-2.33 -5.09,-5.09 0,-2.97 2.12,-5.3 5.09,-5.3l10.17 0c15.89,0 28.61,-12.5 28.61,-28.61 0,-16.1 -11.87,-28.81 -30.94,-28.81l-25.21 0 0 127.77 26.06 0zm-37.08 -132.42c0,-3.18 2.33,-5.51 5.5,-5.51l32 0c24.58,0 41.1,17.17 41.1,38.56 0,13.99 -7.84,28.18 -23.94,33.91 16.53,5.51 26.06,20.34 26.06,36.02 0,22.04 -17.15,39.83 -42.37,39.83l-32.85 0c-3.17,0 -5.5,-2.54 -5.5,-5.72l0 -137.08z"/><path fill="#fff" fill-rule="nonzero" d="M2448.89 873.08l0 -3.82c-1.06,-25 -20.34,-44.5 -44.71,-44.5 -25,0 -44.92,20.34 -44.92,46.4 0,26.06 19.92,46.41 44.92,46.41 24.37,0 43.66,-19.29 44.71,-44.5zm0 30.09c-9.75,14.62 -26.27,24.15 -45.35,24.15 -30.72,0 -54.88,-24.79 -54.88,-56.16 0,-31.36 24.15,-56.15 54.88,-56.15 19.07,0 35.6,9.54 45.35,24.16l0 -18.22c0,-2.96 2.33,-5.3 5.29,-5.3 2.97,0 5.3,2.33 5.3,5.3l0 100.22c0,2.97 -2.33,5.51 -5.3,5.51 -2.96,0 -5.29,-2.54 -5.29,-5.51l0 -18.01z"/><path fill="#fff" fill-rule="nonzero" d="M2486.83 822.01c0,-2.76 2.12,-4.87 4.88,-4.87l14.83 0 0 -22.25c0,-3.17 2.34,-5.29 5.3,-5.29 2.96,0 5.29,2.12 5.29,5.29l0 22.25 30.94 0c2.54,0 4.88,2.12 4.88,4.87 0,2.55 -2.34,4.88 -4.88,4.88l-30.94 0 0 57.42c0,20.55 11.86,32.42 30.94,32.42 2.54,0 4.88,2.12 4.88,4.87 0,2.76 -2.34,5.09 -4.88,5.09 -25,0 -41.53,-16.32 -41.53,-42.38l0 -57.42 -14.83 0c-2.76,0 -4.88,-2.33 -4.88,-4.88z"/><path fill="#fff" fill-rule="nonzero" d="M2573.71 871.17c0,-31.36 24.37,-56.15 55.51,-56.15 14.41,0 27.34,5.3 36.87,13.99 1.06,1.06 1.91,2.54 1.91,4.23 0,1.27 -0.43,2.55 -1.91,4.24l-43.02 51.28c-1.06,1.27 -2.33,1.91 -3.81,1.91 -2.96,0 -5.09,-2.12 -5.09,-4.87 0,-1.06 0.43,-2.33 1.27,-3.39l40.68 -47.89c-7.62,-6.78 -17.59,-9.75 -26.91,-9.75 -25,0 -44.92,20.34 -44.92,46.4 0,25.86 19.92,46.41 44.92,46.41 14.2,0 25.86,-6.36 33.91,-16.1 1.48,-1.27 2.76,-2.33 4.45,-2.33 2.97,0 5.3,2.12 5.3,5.09 0,1.06 -0.85,2.76 -1.69,3.81 -9.75,11.44 -24.37,19.29 -41.96,19.29 -31.14,0 -55.51,-24.79 -55.51,-56.16z"/><path fill="#fff" fill-rule="nonzero" d="M2706.36 856.76c0,-24.37 14.62,-41.75 39.62,-41.75 2.76,0 4.88,2.12 4.88,4.88 0,2.54 -2.33,4.87 -4.88,4.87 -17.37,0 -29.03,11.45 -29.03,32l0 64.41c0,2.97 -2.33,5.51 -5.3,5.51 -3.18,0 -5.29,-2.54 -5.29,-5.51l0 -64.41z"/><path fill="#fff" fill-rule="nonzero" d="M2780.32 820.95c0,-2.96 2.12,-5.29 5.29,-5.29 2.96,0 5.3,2.33 5.3,5.29l0 100.22c0,2.97 -2.33,5.51 -5.3,5.51 -3.18,0 -5.29,-2.54 -5.29,-5.51l0 -100.22zm-2.12 -28.39c0,-4.24 3.18,-7.42 7.42,-7.42 4.03,0 7.42,3.18 7.42,7.42 0,4.03 -3.39,7.42 -7.42,7.42 -4.24,0 -7.42,-3.39 -7.42,-7.42z"/><path fill="#fff" fill-rule="nonzero" d="M2924.83 873.08l0 -3.82c-1.06,-25 -20.34,-44.5 -44.71,-44.5 -25,0 -44.92,20.34 -44.92,46.4 0,26.06 19.92,46.41 44.92,46.41 24.37,0 43.65,-19.29 44.71,-44.5zm0 30.09c-9.75,14.62 -26.27,24.15 -45.35,24.15 -30.72,0 -54.88,-24.79 -54.88,-56.16 0,-31.36 24.15,-56.15 54.88,-56.15 19.07,0 35.6,9.54 45.35,24.16l0 -18.22c0,-2.96 2.33,-5.3 5.29,-5.3 2.97,0 5.3,2.33 5.3,5.3l0 100.22c0,2.97 -2.33,5.51 -5.3,5.51 -2.97,0 -5.29,-2.54 -5.29,-5.51l0 -18.01z"/><path fill="#0FB5F2" fill-rule="nonzero" d="M579.37 961.22l344.05 -259.62c-63.77,135.46 -191.49,235.06 -344.05,259.62zm-483.08 -243.38l333.16 242.88c-145.15,-24.3 -267.48,-116.55 -333.16,-242.88zm364.1 -671.12l-407.35 547.4c-5.57,-28.6 -8.58,-58.11 -8.58,-88.31 0,-239.05 182.78,-436.19 415.92,-459.09zm67.65 45.38l390.5 558.51 -390.5 294.67 0 -853.18zm-327.17 376.47l282.7 202.66 0 274.94 -413.69 -301.59 130.98 -176.02zm126.98 36.32l-100.43 -72 216.84 -291.39 -116.41 363.39zm155.72 111.63l-117.75 -84.41 117.75 -367.57 0 451.98zm483.59 -110.71c0,40.32 -5.23,79.43 -14.99,116.73l-402.7 -575.95c233.98,22.07 417.69,219.56 417.69,459.22zm-461.35 -505.81c-278.91,0 -505.82,226.9 -505.82,505.81 0,47.23 6.53,92.96 18.69,136.36 2.38,6.34 4.65,16.56 7.57,24.61 67.39,200.23 256.9,344.85 479.55,344.85 278.91,0 505.81,-226.91 505.81,-505.82 0,-278.91 -226.9,-505.81 -505.81,-505.81z"/></svg></header>
 <div class="app-heading">
   <h1>Click <span>Drum</span></h1>
+  <button type="button" class="home-back hide" id="homeBack">← Início</button>
   <div class="account-tools ed">
     <button type="button" id="cloudLogin" class="account-connect">Conectar com Google</button>
     <details id="cloudSettings" class="account-menu hide">
@@ -215,6 +239,27 @@ button,select,input{touch-action:manipulation}
   <p class="s hide account-notice ed" id="accountNotice" role="status" aria-live="polite"></p>
 </div>
 <p class="app-description">Editor de partituras de bateria para professores e escolas. Crie exercícios, ouça os ritmos e prepare folhas em PDF com áudio por QR Code.</p>
+<section id="startView" class="hide" aria-labelledby="homeHeading">
+  <div class="home-intro">
+    <h2 id="homeHeading">Vamos criar?</h2>
+    <p>Escolha como deseja começar sua aula.</p>
+  </div>
+  <div class="home-grid">
+    <button type="button" class="home-option primary" id="startNew"><span class="home-symbol" aria-hidden="true">＋</span><strong>Novo exercício</strong><small>Comece com uma pauta em branco.</small></button>
+    <button type="button" class="home-option" id="startSaved" aria-expanded="false" aria-controls="startLibrary"><span class="home-symbol" aria-hidden="true">▤</span><strong>Exercícios salvos</strong><small id="homeSavedInfo">Abra uma aula da sua biblioteca.</small></button>
+    <button type="button" class="home-option" id="startContinue" disabled><span class="home-symbol" aria-hidden="true">↻</span><strong>Continuar última edição</strong><small id="homeDraftInfo">Nenhuma edição para retomar.</small></button>
+    <button type="button" class="home-option" id="startDemo"><span class="home-symbol" aria-hidden="true">♫</span><strong>Aula de demonstração</strong><small>Experimente os recursos sem perder suas aulas.</small></button>
+  </div>
+  <div id="startLibrary" class="card home-library hide">
+    <h3>Exercícios salvos</h3>
+    <div class="bar"><select id="homeSavedEx" aria-label="Escolher exercício salvo"></select><button type="button" class="p" id="homeOpenSaved">Abrir exercício</button></div>
+    <div class="bar" style="margin-top:10px"><button type="button" id="homeImport">Importar backup</button><button type="button" id="homeExport">Exportar backup</button></div>
+    <p class="s" style="margin:9px 0 0">Suas partituras ficam neste navegador. Exporte um backup para usá-las em outro aparelho.</p>
+  </div>
+  <p id="homeStatus" class="ex-storage" role="status" aria-live="polite"></p>
+</section>
+<div id="editorView" class="hide">
+<p id="demoNotice" class="hide">Aula de demonstração. Sua última edição continua guardada. Se editar ou salvar este exemplo, ele se tornará um exercício seu.</p>
 <p class="s" id="sub">Escolha o compasso, marque cada compasso como Ritmo ou Virada e clique na pauta para colocar notas (1 compasso por linha). Depois gere o QR Code para o aluno.</p>
 <div class="card ed" id="exercisePanel">
   <label class="ex-title"><b>Título do exercício (PDF)</b>
@@ -247,7 +292,7 @@ button,select,input{touch-action:manipulation}
       <label><input type="checkbox" id="met"> Metrônomo</label>
       <label>🔊 Volume do click <input type="range" id="cvol" min="0" max="100" value="70" style="width:120px;padding:0;border:0;background:none;accent-color:var(--acc)"></label>
     </div>
-    <span class="ed bar"><button id="ex">Exemplo</button><button id="clr">Limpar notas</button></span>
+    <span class="ed bar"><button id="clr">Limpar notas</button></span>
   </div>
   <p class="s hide" id="playStatus" role="status" aria-live="polite" style="margin:8px 0 0"></p>
 </div>
@@ -291,6 +336,7 @@ button,select,input{touch-action:manipulation}
   <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0"></p>
   <div id="qr" class="hide"></div>
   <p class="publish-privacy">Ao publicar, o MP3 é salvo no seu Google Drive e pode ser acessado por quem tiver o QR Code. <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>.</p>
+</div>
 </div>
 <footer class="app-footer" aria-label="Informações do Click Drum">
   <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>
@@ -2178,6 +2224,7 @@ function lineActions(i){
     '<button type="button" class="line-remove" data-line-action="del" data-line-index="'+i+'" aria-label="Remover linha '+n+'"'+(only?' disabled':'')+'>Remover</button></div>';
 }
 function render(){
+  if(homeActive&&!student)return;
   var stage=$('stage');
   if((playing||playStarting)&&playMeasure&&S.indexOf(playMeasure)<0)stopPlayback();
   // Preservar a rolagem horizontal de cada pauta ao editar notas e inserir outras linhas.
@@ -2441,13 +2488,98 @@ function ex(){
   
   
   refresh();}
-$('ex').onclick=ex;
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 // ---- título, partituras salvas e backup da folha
 var EX_KEY='clickdrum.exercises.v1',draftReady=false,storageBlocked=false;
 var exerciseStore={version:1,draft:null,saved:[]},pendingCopyId=null;
-function showSave(message,warn){var el=$('saveStatus');if(el.textContent!==message)el.textContent=message;el.classList.toggle('warn',!!warn);}
+var homeActive=false,demoBaseline=null;
+var blankScore='s-80-1-204444-z-z-z-z-z-z-z-z-z';
+function draftHasWork(d){return !!d&&(!!d.title.trim()||d.score!==blankScore);}
+function homeMessage(message,warn){$('homeStatus').textContent=message||'';$('homeStatus').classList.toggle('warn',!!warn);}
+function syncHome(preselect){
+  var n=exerciseStore.saved.length,d=exerciseStore.draft,has=draftHasWork(d);
+  $('homeSavedInfo').textContent=n?(n+' exercício'+(n===1?' salvo':'s salvos')):'Nenhum exercício salvo ainda.';
+  $('startContinue').disabled=!has;
+  $('homeDraftInfo').textContent=has?(d.title||'Exercício sem título'):'Nenhuma edição para retomar.';
+  var el=$('homeSavedEx'),v=preselect||el.value;el.innerHTML=$('savedEx').innerHTML;
+  if(exerciseStore.saved.some(function(o){return o.id===v}))el.value=v;
+  $('homeOpenSaved').disabled=!n;
+}
+function showHome(){
+  homeActive=true;draftReady=false;demoBaseline=null;
+  $('startView').classList.remove('hide');$('editorView').classList.add('hide');$('homeBack').classList.add('hide');
+  $('demoNotice').classList.add('hide');$('startLibrary').classList.add('hide');$('startSaved').setAttribute('aria-expanded','false');
+  syncHome();homeMessage(storageBlocked?'Não foi possível ler o armazenamento local. Os dados existentes não serão substituídos.': '',storageBlocked);
+  window.scrollTo(0,0);
+}
+function showEditorView(){
+  homeActive=false;$('startView').classList.add('hide');$('editorView').classList.remove('hide');$('homeBack').classList.remove('hide');
+  $('demoNotice').classList.toggle('hide',!demoBaseline);homeMessage('');window.scrollTo(0,0);
+}
+// Arquivar o rascunho anterior antes de trocar de aula, sem duplicar versões idênticas.
+function archiveDraft(){
+  var d=exerciseStore.draft;if(!draftHasWork(d))return true;
+  var previous=exerciseStore.saved.slice();
+  var copy=exerciseStore.saved.find(function(o){return o.id===exerciseStore.workingCopyId&&o.copy===true&&o.title===d.title;});
+  if(copy){exerciseStore.saved=exerciseStore.saved.map(function(o){return o.id===copy.id?Object.assign({},o,{score:d.score}):o;});}
+  else appendSaved(d);
+  if(!persist()){exerciseStore.saved=previous;refreshSaved();return false;}
+  refreshSaved();return true;
+}
+// O exemplo original não toma o lugar do rascunho. Só vira aula quando modificado ou salvo.
+function adoptDemo(d,explicit){
+  if(!demoBaseline)return true;
+  if(!explicit&&sameSnapshot(d,demoBaseline))return null;
+  if(!archiveDraft())return false;
+  demoBaseline=null;exerciseStore.workingCopyId=null;$('demoNotice').classList.add('hide');return true;
+}
+function prepareReplacement(){
+  if(cloudBusy){showSave('Aguarde a publicação ou a operação com o Google Drive terminar.',true);return false;}
+  if(!homeActive&&draftReady&&!autosave())return false;
+  return archiveDraft();
+}
+function resetLessonControls(){
+  if(playing||playStarting)stopPlayback();
+  typeChoiceMeasure=null;tool=6;art=1;sel=0;
+  $('bpm').value='80';$('met').checked=false;$('cvol').value='70';
+  clearPublicationPreview();closeCopyPanel();
+}
+function startNewLesson(){
+  if(!prepareReplacement())return;
+  draftReady=false;demoBaseline=null;exerciseStore.workingCopyId=null;
+  resetLessonControls();S=[mk(2)];$('pt').value='';
+  showEditorView();draftReady=true;refresh();$('pt').focus();
+}
+function startSavedLesson(id){
+  var target=exerciseStore.saved.find(function(o){return o.id===id;});if(!target)return;
+  if(!prepareReplacement())return;
+  target=exerciseStore.saved.find(function(o){return o.id===id;})||target;
+  draftReady=false;demoBaseline=null;resetLessonControls();showEditorView();
+  if(applySnapshot(target)){exerciseStore.workingCopyId=target.copy===true?target.id:null;draftReady=true;var ok=autosave();refreshSaved(target.id);if(ok)showSave('Exercício aberto: '+(target.title||'Exercícios de bateria'),false);}
+}
+$('startNew').onclick=startNewLesson;
+$('startSaved').onclick=function(){var opening=$('startLibrary').classList.contains('hide');$('startLibrary').classList.toggle('hide',!opening);this.setAttribute('aria-expanded',String(opening));if(opening)$('homeSavedEx').focus();};
+$('homeOpenSaved').onclick=function(){startSavedLesson($('homeSavedEx').value);};
+$('homeImport').onclick=function(){$('importExFile').click();};
+$('homeExport').onclick=function(){$('exportEx').click();};
+$('startContinue').onclick=function(){
+  var d=exerciseStore.draft;if(!draftHasWork(d)||cloudBusy)return;
+  draftReady=false;demoBaseline=null;resetLessonControls();showEditorView();
+  if(applySnapshot(d)){draftReady=true;autosave();}
+};
+$('startDemo').onclick=function(){
+  if(cloudBusy)return;
+  draftReady=false;resetLessonControls();showEditorView();
+  $('pt').value='Aula de demonstração';ex();demoBaseline=snapshot();
+  $('demoNotice').classList.remove('hide');draftReady=true;showSave('Exemplo pronto para experimentar.',false);
+};
+$('homeBack').onclick=function(){
+  if(cloudBusy){showSave('Aguarde a operação com o Google Drive terminar.',true);return;}
+  if(draftReady&&!autosave()){if(storageBlocked&&!draftHasWork(snapshot()))showHome();return;}
+  if(playing||playStarting)stopPlayback();clearPublicationPreview();closeCopyPanel();showHome();
+};
+function showSave(message,warn){var el=$('saveStatus');if(el.textContent!==message)el.textContent=message;el.classList.toggle('warn',!!warn);if(homeActive)homeMessage(message,warn);}
 function snapshot(){return {title:$('pt').value.trim(),score:enc()};}
 function validSnapshot(o){
   if(!o||typeof o.title!=='string'||o.title.length>120||typeof o.score!=='string'||o.score.length>60000)return false;
@@ -2470,8 +2602,9 @@ function persist(){
   catch(e){showSave('Não foi possível salvar neste navegador. Exporte um backup antes de fechar.',true);return false;}
 }
 function autosave(){
-  if(!draftReady||student||!S.length)return;
+  if(!draftReady||student||homeActive||!S.length)return;
   var d=snapshot();if(!validSnapshot(d)){showSave('Confira o BPM antes de salvar o exercício.',true);return;}
+  var adopted=adoptDemo(d,false);if(adopted===null)return true;if(!adopted)return false;
   exerciseStore.draft=d;
   if(persist()){showSave('Rascunho salvo automaticamente neste navegador.',false);return true;}
   return false;
@@ -2482,6 +2615,7 @@ function refreshSaved(preselect){
   exerciseStore.saved.forEach(function(o){var opt=document.createElement('option');opt.value=o.id;opt.textContent=(o.title||'Exercícios de bateria')+' · '+new Date(o.date).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});el.appendChild(opt);});
   if(exerciseStore.saved.some(function(o){return o.id===v}))el.value=v;
   $('savedCount').textContent='('+exerciseStore.saved.length+')';$('openEx').disabled=!exerciseStore.saved.length;$('deleteEx').disabled=!exerciseStore.saved.length;$('duplicateEx').disabled=!exerciseStore.saved.length;
+  syncHome(preselect);
 }
 function appendSaved(o,date){
   var found=exerciseStore.saved.find(function(r){return sameSnapshot(r,o);});
@@ -2495,6 +2629,7 @@ function appendSaved(o,date){
 function saveCurrent(explicit){
   var d=snapshot();
   if(!validSnapshot(d)){showSave('Confira o BPM antes de salvar o exercício.',true);return false;}
+  if(!adoptDemo(d,true))return false;
   var prevSaved=exerciseStore.saved.slice(),prevDraft=exerciseStore.draft,prevCopy=exerciseStore.workingCopyId;
   exerciseStore.draft=d;
   // Apenas uma cópia aberta pode ser atualizada no lugar. Aulas originais continuam preservadas.
@@ -2510,7 +2645,7 @@ function saveCurrent(explicit){
   if(explicit)showSave(copy?'Cópia atualizada. A aula original foi preservada.':'Exercício salvo. Você poderá reabri-lo pela lista.',false);
   return true;
 }
-function hasWork(){return !!$('pt').value.trim()||S.some(function(m){return m.rows.some(function(a){return a.some(Boolean)});});}
+function hasWork(){var d=snapshot();return (!demoBaseline||!sameSnapshot(d,demoBaseline))&&draftHasWork(d);}
 function applySnapshot(d){
   if(!validSnapshot(d))return false;
   if(playing||playStarting)toggle();var old=draftReady;draftReady=false;
@@ -2527,25 +2662,14 @@ function restoreEditor(){
       if(!data.draft||!data.saved.some(function(o){return o.id===data.workingCopyId&&o.copy===true&&o.title===data.draft.title;}))exerciseStore.workingCopyId=null;
     }
   }catch(e){storageBlocked=true;}
-  if(!exerciseStore.draft||!applySnapshot(exerciseStore.draft)){ exerciseStore.workingCopyId=null;$('pt').value='';ex(); }
   closeCopyPanel();
-  refreshSaved();draftReady=true;autosave();
+  refreshSaved();showHome();
 }
 $('pt').addEventListener('input',autosave);
 $('bpm').addEventListener('input',autosave);
 $('saveEx').onclick=function(){saveCurrent(true);};
-$('newEx').onclick=function(){
-  if(hasWork()&&!saveCurrent(false))return;
-  closeCopyPanel();exerciseStore.workingCopyId=null;
-  if(playing||playStarting)toggle();var t=S[0].t;S=[mk(t)];sel=0;$('pt').value='';refresh();$('pt').focus();
-};
-$('openEx').onclick=function(){
-  var target=exerciseStore.saved.find(function(o){return o.id===$('savedEx').value;});if(!target)return;
-  if(hasWork()&&!sameSnapshot(snapshot(),target)&&!saveCurrent(false))return;
-  // Salvar uma cópia aberta pode ter atualizado o objeto selecionado.
-  target=exerciseStore.saved.find(function(o){return o.id===target.id;})||target;
-  if(applySnapshot(target)){closeCopyPanel();exerciseStore.workingCopyId=target.copy===true?target.id:null;var ok=autosave();refreshSaved(target.id);if(ok)showSave('Exercício aberto: '+(target.title||'Exercícios de bateria'),false);}
-};
+$('newEx').onclick=startNewLesson;
+$('openEx').onclick=function(){startSavedLesson($('savedEx').value);};
 // Duplicar uma aula salva, com nome próprio e partitura independente.
 function closeCopyPanel(){pendingCopyId=null;$('copyExPanel').classList.add('hide');$('copyExStatus').textContent='';}
 function titleUsed(name){var k=name.trim().toLocaleLowerCase('pt-BR');return exerciseStore.saved.some(function(o){return (o.title||'Exercícios de bateria').trim().toLocaleLowerCase('pt-BR')===k;});}
@@ -2570,7 +2694,7 @@ $('createCopyEx').onclick=function(){
   if(titleUsed(name)){$('copyExStatus').textContent='Esse nome já existe. Escolha um nome diferente para a cópia.';$('copyExTitle').focus();return;}
   var data={title:name,score:target.score,copy:true},previousEditor=snapshot();
   // A cópia usa a partitura salva selecionada; alterações atuais são preservadas separadamente.
-  if(hasWork()&&!sameSnapshot(previousEditor,target)&&!saveCurrent(false)){$('copyExStatus').textContent='Não foi possível preservar o exercício atual. Exporte um backup antes de continuar.';return;}
+  if((demoBaseline&&!archiveDraft())||(hasWork()&&!sameSnapshot(previousEditor,target)&&!saveCurrent(false))){$('copyExStatus').textContent='Não foi possível preservar o exercício atual. Exporte um backup antes de continuar.';return;}
   if(titleUsed(name)){$('copyExStatus').textContent='Esse nome já existe. Escolha outro nome para a cópia.';return;}
   var prevSaved=exerciseStore.saved.slice(),prevDraft=exerciseStore.draft,prevCopy=exerciseStore.workingCopyId;
   var id=appendSaved(data);exerciseStore.draft=cleanSnapshot(data);exerciseStore.workingCopyId=id;
@@ -2582,19 +2706,19 @@ $('createCopyEx').onclick=function(){
     exerciseStore.saved=prevSaved;exerciseStore.draft=prevDraft;exerciseStore.workingCopyId=prevCopy;persist();refreshSaved(target.id);
     $('copyExStatus').textContent='Não foi possível abrir a partitura copiada.';return;
   }
-  refreshSaved(id);closeCopyPanel();
+  demoBaseline=null;$('demoNotice').classList.add('hide');refreshSaved(id);closeCopyPanel();
   showSave('Cópia criada: '+name+'. Edite as notas e clique em Salvar exercício. A aula original foi preservada.',false);
 };
 $('deleteEx').onclick=function(){
   var target=exerciseStore.saved.find(function(o){return o.id===$('savedEx').value;});if(!target)return;
-  var current=sameSnapshot(snapshot(),target),name=target.title||'Exercícios de bateria';
+  var current=!demoBaseline&&sameSnapshot(snapshot(),target),name=target.title||'Exercícios de bateria';
   var message='Excluir a aula "'+name+'" da sua lista de aulas salvas?';
   if(current)message+='\n\nEsta aula está aberta e sem alterações. O editor também será limpo para evitar que ela seja salva novamente.';
   message+='\n\nPDFs e QR Codes já compartilhados continuarão válidos. Esta ação não pode ser desfeita sem um backup.';
   if(!confirm(message))return;
   var oldSaved=exerciseStore.saved,oldDraft=exerciseStore.draft,oldCopy=exerciseStore.workingCopyId;
   exerciseStore.saved=oldSaved.filter(function(o){return o.id!==target.id;});
-  if(current)exerciseStore.draft=null;
+  if(current||sameSnapshot(exerciseStore.draft,target))exerciseStore.draft=null;
   if(current||exerciseStore.workingCopyId===target.id)exerciseStore.workingCopyId=null;
   if(!persist()){
     exerciseStore.saved=oldSaved;exerciseStore.draft=oldDraft;exerciseStore.workingCopyId=oldCopy;refreshSaved(target.id);return;
@@ -2603,7 +2727,7 @@ $('deleteEx').onclick=function(){
   closeCopyPanel();refreshSaved();showSave('Aula excluída: '+name,false);
 };
 $('exportEx').onclick=function(){
-  if(validSnapshot(snapshot()))exerciseStore.draft=snapshot();
+  if(!homeActive&&!demoBaseline&&validSnapshot(snapshot()))exerciseStore.draft=snapshot();
   var payload=JSON.stringify(exerciseStore,null,2),url=URL.createObjectURL(new Blob([payload],{type:'application/json'}));
   var a=document.createElement('a');a.href=url;a.download='Click_Drum_Exercicios_'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},30000);
@@ -2615,12 +2739,13 @@ $('importExFile').onchange=async function(){
     if(f.size>10*1024*1024)throw Error('large');
     var data=JSON.parse(await f.text());
     if(!data||data.version!==1||!Array.isArray(data.saved)||data.saved.some(function(o){return !validSnapshot(o);})||(data.draft&&!validSnapshot(data.draft)))throw Error('invalid');
-    var before=exerciseStore.saved.length,id;
+    var oldSaved=exerciseStore.saved.slice(),before=exerciseStore.saved.length,id;
     // Mesclar, sem substituir nem excluir nenhuma partitura existente.
     data.saved.slice().reverse().forEach(function(o){id=appendSaved(Object.assign(cleanSnapshot(o),{copy:o.copy===true}),Number.isFinite(Date.parse(o.date))?o.date:undefined);});
     if(data.draft)id=appendSaved(cleanSnapshot(data.draft));
     refreshSaved(id);
     if(persist())showSave((exerciseStore.saved.length-before)+' exercício(s) importado(s). Abra pela lista.',false);
+    else{exerciseStore.saved=oldSaved;refreshSaved();}
   }catch(e){showSave('Arquivo de backup inválido. Nenhum exercício foi substituído.',true);}
 };
 window.addEventListener('pagehide',function(){if(draftReady&&!student)autosave();});
@@ -3406,7 +3531,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',resizeG
 function boot(){
   typeChoiceMeasure=null;clearWav();student=openShared(location.hash);
   $('globalAudioControls').classList.toggle('hide',!student);
-  if(student){document.querySelectorAll('.ed').forEach(function(e){e.classList.add('hide')});
+  if(student){homeActive=false;draftReady=false;demoBaseline=null;$('startView').classList.add('hide');$('editorView').classList.remove('hide');$('homeBack').classList.add('hide');$('demoNotice').classList.add('hide');document.querySelectorAll('.ed').forEach(function(e){e.classList.add('hide')});
     $('studentAudio').classList.remove('hide');$('studentLessonTitle').textContent=lessonTitle||'Exercício de bateria';
     var duration=flat().T*60/(+$('bpm').value||80);$('audioLoops').value=duration*2<=300?'2':'1';
     wavStatus('Ouça a aula ou baixe o arquivo WAV para estudar sem internet. O áudio usa o BPM e o metrônomo escolhidos acima.');
