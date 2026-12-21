@@ -244,10 +244,23 @@ button,select,input{touch-action:manipulation}
 
 <div class="card ed">
   <div class="bar"><b>Folha de exercícios (PDF) e QR Code do aluno</b></div>
-  <label style="margin-top:10px;display:block">Endereço publicado do Click Drum (HTTPS)
-    <input id="base" type="url" placeholder="https://usuario.github.io/click-drum/" style="width:100%;margin-top:4px" autocomplete="url"></label>
-  <div class="bar" style="margin-top:10px"><button class="p" id="pdf">📄 Gerar PDF com QR Code</button><button id="mk">Gerar QR Code</button></div>
-  <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0">A4 vertical, até sete compassos por página, um por linha, com QR Code no rodapé. Se o navegador exibir data, hora ou endereço, desative Cabeçalhos e rodapés nas opções de impressão.</p>
+  <details id="cloudSettings" style="margin:9px 0">
+    <summary style="cursor:pointer;font-weight:600">Configurar publicação no Google Drive</summary>
+    <div style="margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:10px">
+      <label class="ex-title"><b>ID do cliente OAuth (Google Cloud)</b><input id="driveClientId" type="text" placeholder="...apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
+      <div class="bar"><button type="button" id="cloudSave">Salvar conexão</button><button type="button" id="cloudLogin" class="p">Conectar Google Drive</button><button type="button" id="cloudLogout" class="hide">Desconectar</button></div>
+      <p class="s" style="margin:6px 0 0">Conecte sua conta Google de professor. O Click Drum acessa apenas os arquivos que cria. A autorização é temporária e pode precisar ser renovada ao publicar.</p>
+    </div>
+  </details>
+  <p class="s" id="cloudStatus" role="status" aria-live="polite" style="margin:6px 0 9px">Configure o Google Drive uma única vez neste navegador.</p>
+  <div class="bar">
+    <label>Repetições do áudio <select id="publishLoops"><option value="1">1 vez</option><option value="2" selected>2 vezes</option><option value="4">4 vezes</option></select></label>
+    <button type="button" id="cloudList">Áudios publicados</button>
+  </div>
+  <div id="cloudFiles" class="hide" style="margin-top:9px"></div>
+  <input id="base" type="hidden">
+  <div class="bar" style="margin-top:10px"><button class="p" id="pdf">📄 Gerar PDF com QR Code</button><button id="mk">Publicar MP3 / QR Code</button><button id="printReady" class="hide">Imprimir PDF pronto</button></div>
+  <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0">A4 vertical, até sete compassos por página. O QR Code aponta diretamente para o MP3 publicado. Se o navegador exibir data, hora ou endereço, desative Cabeçalhos e rodapés nas opções de impressão.</p>
   <div id="qr" class="hide"></div>
   <input id="link" readonly class="hide" aria-label="Link da aula">
   <p class="s" id="qrhelp" style="margin-top:8px"></p>
@@ -2320,15 +2333,7 @@ function printStaff(i,first){
   c.setAttribute('style','width:100%;height:auto;display:block');c.removeAttribute('width');c.removeAttribute('height');
   return c.outerHTML;
 }
-$('pdf').onclick=function(){
-  saveCurrent(true);
-  var status=$('pdfStatus'),share=null;
-  try{share=makeShare();status.classList.remove('warn');status.textContent='QR Code da aula incluído no rodapé de cada página.';}
-  catch(e){
-    status.classList.add('warn');status.textContent=e.message||'Não foi possível gerar o QR Code.';
-    // Um QR para file:// ou um endereço não acessível não seria útil ao aluno.
-    if(!confirm(status.textContent+'\n\nDeseja imprimir esta folha SEM QR Code por enquanto?')){$('base').focus();return;}
-  }
+function buildPdf(share){
   var ttl=esc($('pt').value.trim()||'Exercícios de bateria'),bpm=+$('bpm').value||80,ts=TS[S[0].t][0],
       logo=document.querySelector('header.brand svg').outerHTML,
       perPage=7,pages=Math.ceil(S.length/perPage),h='';
@@ -2344,13 +2349,21 @@ $('pdf').onclick=function(){
       // A ilustração é independente do QR: nada se sobrepõe aos módulos ou à margem branca.
       var qrmm=Math.max(24,Math.ceil((share.n+8)*0.30));
       var phone='<svg class="qr-illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="25" height="42" rx="4"/><path d="M14 7h11M17 41h6M12 15v-4h4M23 11h4v4M12 25v4h4M27 25v4h-4M17 17l7 4-7 4z"/><path d="M36 15q7 6 0 12M40 10q11 11 0 22"/></svg>';
-      h+='<div class="sh-qrfooter"><div class="qimg" style="width:'+qrmm+'mm">'+share.svg+'</div><div class="qr-help">'+phone+'<div><strong>Ouça a aula no celular</strong><p>Aponte a câmera para o QR Code e baixe o áudio.</p></div></div></div>';
+      h+='<div class="sh-qrfooter"><div class="qimg" style="width:'+qrmm+'mm">'+share.svg+'</div><div class="qr-help">'+phone+'<div><strong>Ouça a aula no celular</strong><p>Escaneie o QR Code e baixe o MP3.</p></div></div></div>';
     }
     h+='<div class="sh-ft">'+(S.some(hasHands)?'D = mão direita · E = mão esquerda · ':'')+'Click · Núcleo de Bateria'+(pages>1?' · '+(pg+1)+'/'+pages:'')+'</div></div>';
   }
-  $('sheet').innerHTML=h;document.body.classList.add('printing');
-  try{window.print()}catch(e){document.body.classList.remove('printing');$('sheet').innerHTML='';}
-};
+  return h;
+}
+var preparedPdf='';
+function printPrepared(){
+  if(!preparedPdf)return;
+  if(preparedPdfSignature!==lessonPublishSignature()){$('pdfStatus').textContent='A partitura foi modificada. Gere o PDF novamente para manter o áudio correto.';$('printReady').classList.add('hide');return;}
+  $('sheet').innerHTML=preparedPdf;document.body.classList.add('printing');
+  try{window.print()}catch(e){document.body.classList.remove('printing');$('sheet').innerHTML='';$('pdfStatus').textContent='PDF preparado. Toque em Imprimir PDF pronto.';}
+}
+$('printReady').onclick=printPrepared;
+$('pdf').onclick=function(){return publishAction(true);};
 window.addEventListener('afterprint',function(){document.body.classList.remove('printing');$('sheet').innerHTML='';});
 $('fine').onclick=function(){S.forEach(function(m){m.subs.forEach(function(s,i){var t=TS[m.t][2];if(s<t)setSub(m,i,t)})});refresh();};
 $('ff').onclick=function(){var m=S[sel],b=+$('fb').value,r=+$('fi').value,st=0,i;for(i=0;i<b;i++)st+=m.subs[i];
@@ -2765,11 +2778,310 @@ function makeShare(){
   }
   q.url=url;return q;
 }
-$('mk').onclick=function(){
-  try{var q=makeShare();$('qr').innerHTML=q.svg;$('qr').classList.remove('hide');$('link').value=q.url;$('link').classList.remove('hide');
-    $('qrhelp').textContent='Escaneie para abrir a aula e baixar o áudio. O endereço precisa estar publicado com esta versão do Click Drum.';}
-  catch(e){$('qr').classList.add('hide');$('link').classList.add('hide');$('qrhelp').textContent=e.message||'Não foi possível gerar o QR Code.';$('base').focus();}
+$('mk').onclick=function(){return publishAction(false);};
+
+// ---- Publicação de MP3 no Google Drive (OAuth: acesso restrito aos arquivos criados pelo app).
+var DRIVE_KEY='clickdrum.drive.v1',DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+var driveConfig=null,driveToken=null,driveAccount='',driveExpires=0,driveLibraryPromise=null,driveConnectAttempt=0,cloudBusy=false,preparedPdfSignature='';
+function cloudStatus(t,warn){var el=$('cloudStatus');el.textContent=t;el.classList.toggle('warn',!!warn);}
+function driveHasToken(){return !!driveToken&&Date.now()<driveExpires-60000;}
+function cloudLock(on){
+  cloudBusy=on;
+  ['cloudSave','cloudLogin','cloudLogout','cloudList','pdf','mk','driveClientId','publishLoops'].forEach(function(id){$(id).disabled=on;});
+}
+function safeDriveClientId(value){
+  value=String(value||'').trim();
+  if(!/^[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(value))throw Error('Informe o ID do cliente OAuth do tipo Aplicativo da Web, que termina em .apps.googleusercontent.com.');
+  return value;
+}
+function persistCloud(){
+  // O ID OAuth é público. A autorização fica somente em memória: nenhuma senha ou token gravado.
+  try{localStorage.setItem(DRIVE_KEY,JSON.stringify({clientId:driveConfig,loops:+$('publishLoops').value||2}));return true;}
+  catch(e){return false;}
+}
+function showDriveAccount(){
+  var connected=driveHasToken();
+  $('cloudLogout').classList.toggle('hide',!driveToken);
+  $('cloudLogin').textContent=connected?'Renovar conexão':'Conectar Google Drive';
+  if(connected)cloudStatus('Google Drive conectado'+(driveAccount?': '+driveAccount:'')+'.',false);
+  else cloudStatus(driveConfig?'Conexão salva. Clique em Conectar Google Drive antes de publicar.':'Configure o Google Drive uma única vez neste navegador.',false);
+}
+function googleLibrary(){
+  if(window.google&&window.google.accounts&&window.google.accounts.oauth2)return Promise.resolve();
+  if(driveLibraryPromise)return driveLibraryPromise;
+  driveLibraryPromise=new Promise(function(resolve,reject){
+    var script=document.createElement('script');script.async=true;script.src='https://accounts.google.com/gsi/client';
+    var timeout=setTimeout(function(){script.remove();reject(Error('O serviço de login Google não carregou. Confira a internet.'));},20000);
+    script.onload=function(){clearTimeout(timeout);if(window.google&&window.google.accounts&&window.google.accounts.oauth2)resolve();else reject(Error('Não foi possível iniciar a autorização Google.'));};
+    script.onerror=function(){clearTimeout(timeout);script.remove();reject(Error('Não foi possível carregar o login Google. Confira a internet.'));};
+    document.head.appendChild(script);
+  }).catch(function(e){driveLibraryPromise=null;throw e;});
+  return driveLibraryPromise;
+}
+function restoreCloud(){
+  var previous=driveConfig;driveConfig=null;
+  try{var data=JSON.parse(localStorage.getItem(DRIVE_KEY)||'null');if(data){if(data.clientId)driveConfig=safeDriveClientId(data.clientId);if([1,2,4].includes(data.loops))$('publishLoops').value=String(data.loops);}}catch(e){}
+  if(previous!==driveConfig)resetDriveToken();
+  if(driveConfig){$('driveClientId').value=driveConfig;googleLibrary().catch(function(){});}
+  $('cloudSettings').open=!driveConfig||!driveHasToken();showDriveAccount();
+}
+function requireDriveConfig(){
+  if(!driveConfig)throw Error('Configure e salve o ID OAuth do Google Cloud primeiro.');
+  if(safeDriveClientId($('driveClientId').value)!==driveConfig)throw Error('Clique em Salvar conexão antes de continuar.');
+  return driveConfig;
+}
+function resetDriveToken(){driveToken=null;driveExpires=0;driveAccount='';}
+function requireDriveToken(){
+  requireDriveConfig();
+  if(!driveHasToken()){resetDriveToken();showDriveAccount();$('cloudSettings').open=true;throw Error('Conecte ou renove o acesso ao Google Drive para publicar.');}
+  return driveToken;
+}
+function driveError(response,data){
+  var msg=response.status===401?'A autorização Google expirou. Conecte novamente.':response.status===403?'Acesso negado pelo Google. Confira o usuário de teste, a API Drive e a permissão de compartilhamento.':response.status===404?'Arquivo ou pasta não encontrado no Google Drive.':response.status===429?'O Google está limitando as solicitações. Aguarde um pouco e tente novamente.':'Google Drive retornou erro '+response.status+'.';
+  var reason=data&&data.error&&data.error.errors&&data.error.errors[0]&&data.error.errors[0].reason;
+  if(reason==='storageQuotaExceeded')msg='O espaço de armazenamento do Google Drive acabou.';
+  else if(reason==='domainPolicy'||reason==='sharingOutsideDomainNotAllowed')msg='Esta conta Google bloqueia o compartilhamento público de arquivos.';
+  else if(reason==='insufficientFilePermissions')msg='A conta conectada não pode alterar este arquivo.';
+  var e=Error(msg);e.status=response.status;return e;
+}
+async function driveRequest(path,method,body,contentType,upload){
+  var token=requireDriveToken(),headers={Authorization:'Bearer '+token};
+  if(body!==undefined)headers['Content-Type']=contentType||'application/json';
+  var base=upload?'https://www.googleapis.com/upload/drive/v3':'https://www.googleapis.com/drive/v3';
+  var res;
+  try{res=await fetch(base+path,{method:method||'GET',headers:headers,body:body===undefined?undefined:contentType?body:JSON.stringify(body),cache:'no-store'});}
+  catch(e){throw Error('Não foi possível conectar ao Google Drive. Confira a internet.');}
+  var data=null;if(res.status!==204)try{data=await res.json();}catch(e){}
+  if(!res.ok){if(res.status===401){resetDriveToken();showDriveAccount();$('cloudSettings').open=true;}throw driveError(res,data);}
+  return data;
+}
+$('cloudSave').onclick=function(){
+  if(cloudBusy)return;
+  try{
+    var id=safeDriveClientId($('driveClientId').value);
+    if(id!==driveConfig){resetDriveToken();$('cloudFiles').classList.add('hide');}
+    driveConfig=id;$('driveClientId').value=id;
+    var saved=persistCloud();showDriveAccount();
+    if(!saved)cloudStatus('Conexão pronta, mas o navegador não permitiu armazenar o ID OAuth.',true);
+    googleLibrary().catch(function(e){cloudStatus(e.message,true);});
+  }catch(e){cloudStatus(e.message,true);}
 };
+$('cloudLogin').onclick=function(){
+  if(cloudBusy)return;
+  var clientId;try{
+    clientId=requireDriveConfig();
+    if(location.protocol==='file:'||location.origin!=='https://danielpolinario.github.io')throw Error('Abra o Click Drum no endereço publicado https://danielpolinario.github.io/clickdrum/ para autorizar a conta Google.');
+  }catch(e){cloudStatus(e.message,true);return;}
+  // O popup precisa ser aberto dentro do clique real, não após um await.
+  if(!window.google||!window.google.accounts||!window.google.accounts.oauth2){
+    cloudStatus('Carregando o login Google. Clique em Conectar novamente quando terminar.',false);
+    googleLibrary().then(function(){cloudStatus('Login Google pronto. Clique em Conectar Google Drive.',false);}).catch(function(e){cloudStatus(e.message,true);});
+    return;
+  }
+  var attempt=++driveConnectAttempt,timeout;
+  cloudLock(true);cloudStatus('Aguardando autorização na janela do Google…',false);
+  function finish(message,warn){
+    if(attempt!==driveConnectAttempt)return;
+    driveConnectAttempt++;clearTimeout(timeout);cloudLock(false);showDriveAccount();if(message)cloudStatus(message,warn);
+  }
+  timeout=setTimeout(function(){finish('A autorização não foi concluída. Clique em Conectar para tentar novamente.',true);},180000);
+  try{
+    var client=window.google.accounts.oauth2.initTokenClient({
+      client_id:clientId,scope:DRIVE_SCOPE,
+      callback:async function(resp){
+        if(attempt!==driveConnectAttempt)return;
+        if(!resp||resp.error||!resp.access_token){finish('A autorização do Google não foi concedida. Verifique a conta de professor e tente novamente.',true);return;}
+        if(window.google.accounts.oauth2.hasGrantedAllScopes&&!window.google.accounts.oauth2.hasGrantedAllScopes(resp,DRIVE_SCOPE)){finish('Autorize o acesso aos arquivos criados pelo Click Drum.',true);return;}
+        driveToken=resp.access_token;driveExpires=Date.now()+(Number(resp.expires_in)||3600)*1000;driveAccount='';
+        try{var info=await driveRequest('/about?fields='+encodeURIComponent('user(displayName,emailAddress)'),'GET');driveAccount=info&&info.user&&(info.user.emailAddress||info.user.displayName)||'';}
+        catch(e){resetDriveToken();finish(e.message,true);return;}
+        if(attempt!==driveConnectAttempt)return;
+        $('cloudFiles').classList.add('hide');$('cloudSettings').open=false;finish();
+      },
+      error_callback:function(){finish('A janela de autorização foi fechada ou bloqueada. Permita popups e tente novamente.',true);}
+    });
+    client.requestAccessToken({prompt:'select_account'});
+  }catch(e){finish('Não foi possível iniciar a autorização. Confira o ID OAuth e a origem do aplicativo.',true);}
+};
+$('cloudLogout').onclick=function(){
+  if(cloudBusy)return;
+  resetDriveToken();driveConnectAttempt++;showDriveAccount();$('cloudSettings').open=true;$('cloudFiles').classList.add('hide');
+};
+$('publishLoops').onchange=persistCloud;
+function lessonPublishSignature(){
+  return JSON.stringify({version:'mp3-128-v1',title:$('pt').value.trim(),score:enc(),bpm:+$('bpm').value||80,loops:+$('publishLoops').value||2,metro:$('met').checked,click:+$('cvol').value||0});
+}
+function slugTitle(title){
+  return (title||'aula-de-bateria').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,55)||'aula-de-bateria';
+}
+
+async function lessonHash(signature){
+  if(!window.crypto||!window.crypto.subtle)throw Error('Abra o Click Drum pelo endereço HTTPS publicado.');
+  var h=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(signature));
+  return Array.from(new Uint8Array(h)).map(function(v){return v.toString(16).padStart(2,'0');}).join('');
+}
+function driveQuery(query,fields,order){
+  var p=new URLSearchParams({q:query,fields:fields,pageSize:'100',spaces:'drive'});if(order)p.set('orderBy',order);return '/files?'+p.toString();
+}
+function safeDriveId(id){if(!/^[A-Za-z0-9_-]+$/.test(id||''))throw Error('O Google Drive retornou um identificador inválido.');return id;}
+async function findDriveFolder(create){
+  var query="trashed = false and mimeType = 'application/vnd.google-apps.folder' and appProperties has { key='clickdrumFolder' and value='v1' }";
+  var data=await driveRequest(driveQuery(query,'files(id,name),nextPageToken','createdTime'),'GET');
+  if(data&&data.files&&data.files.length)return safeDriveId(data.files[0].id);
+  if(!create)return null;
+  var made=await driveRequest('/files?fields=id,name','POST',{name:'Click Drum - Audios',mimeType:'application/vnd.google-apps.folder',appProperties:{clickdrumFolder:'v1'}});
+  return safeDriveId(made&&made.id);
+}
+var DRIVE_FILE_FIELDS='id,name,webContentLink,resourceKey,appProperties,parents,trashed,permissions(type,role),size,createdTime';
+function fileQuery(folder){return "'"+safeDriveId(folder)+"' in parents and trashed = false and mimeType = 'audio/mpeg' and appProperties has { key='clickdrumAudio' and value='v1' }";}
+async function findDriveAudio(folder,hash){
+  if(!/^[a-f0-9]{64}$/.test(hash))throw Error('Identificador inválido da aula.');
+  var q=fileQuery(folder)+" and appProperties has { key='clickdrumHash' and value='"+hash+"' }";
+  var data=await driveRequest(driveQuery(q,'files('+DRIVE_FILE_FIELDS+'),nextPageToken','createdTime'),'GET');
+  return data&&data.files&&data.files[0]||null;
+}
+async function readDriveAudio(id){
+  return driveRequest('/files/'+safeDriveId(id)+'?fields='+encodeURIComponent(DRIVE_FILE_FIELDS),'GET');
+}
+async function shareDriveAudio(id){
+  id=safeDriveId(id);
+  var data=await driveRequest('/files/'+id+'/permissions?fields='+encodeURIComponent('permissions(id,type,role,allowFileDiscovery),nextPageToken')+'&pageSize=100','GET');
+  var p=(data&&data.permissions||[]).find(function(x){return x.type==='anyone';});
+  if(p&&p.role!=='reader')throw Error('Este MP3 tem uma permissão pública diferente de leitura. Ajuste o compartilhamento no Drive antes de publicar.');
+  if(!p)await driveRequest('/files/'+id+'/permissions?fields=id,type,role','POST',{type:'anyone',role:'reader',allowFileDiscovery:false});
+  var file=await readDriveAudio(id);
+  if(!file||!Array.isArray(file.permissions)||!file.permissions.some(function(p){return p.type==='anyone'&&p.role==='reader';})){
+    // O campo permissions pode ser omitido em alguns contextos; confirme diretamente pela API.
+    var check=await driveRequest('/files/'+id+'/permissions?fields='+encodeURIComponent('permissions(type,role)'),'GET');
+    if(!check||!check.permissions||!check.permissions.some(function(p){return p.type==='anyone'&&p.role==='reader';}))throw Error('Não foi possível liberar o download público deste MP3.');
+  }
+  if(!file||file.trashed)throw Error('Não foi possível confirmar o arquivo publicado.');
+  return file;
+}
+function directDriveAudioUrl(file){
+  var id=safeDriveId(file&&file.id),u=null;
+  try{var proposed=new URL(file.webContentLink||'');if(proposed.protocol==='https:'&&((proposed.hostname==='drive.google.com'&&proposed.pathname==='/uc')||(proposed.hostname==='drive.usercontent.google.com'&&proposed.pathname==='/download'))&&proposed.searchParams.get('id')===id)u=proposed;}catch(e){}
+  if(!u){u=new URL('https://drive.google.com/uc');u.searchParams.set('export','download');u.searchParams.set('id',id);}
+  else{u.searchParams.set('export','download');u.searchParams.delete('authuser');}
+  if(file.resourceKey)u.searchParams.set('resourcekey',file.resourceKey);
+  return u.href;
+}
+function mp3Blob(buffer,progress){
+  // Encoder open source em worker separado. O worker recebe somente PCM, nunca as chaves ou a sessão.
+  var source=`
+    self.onmessage=function(e){
+      try{
+        importScripts('https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js');
+        var pcm=new Float32Array(e.data.pcm),enc=new lamejs.Mp3Encoder(1,e.data.rate,128),peak=0,chunks=[];
+        for(var i=0;i<pcm.length;i++)peak=Math.max(peak,Math.abs(pcm[i]));
+        var scale=peak>.98 ? .98/peak : 1,step=1152;
+        for(var i=0;i<pcm.length;i+=step){
+          var len=Math.min(step,pcm.length-i),block=new Int16Array(len);
+          for(var j=0;j<len;j++){var x=Math.max(-1,Math.min(1,pcm[i+j]*scale));block[j]=Math.round(x*(x<0?32768:32767));}
+          var encoded=enc.encodeBuffer(block);if(encoded.length)chunks.push(new Uint8Array(encoded));
+          if(i%(step*200)===0)self.postMessage({progress:Math.floor(i/pcm.length*100)});
+        }
+        var tail=enc.flush();if(tail.length)chunks.push(new Uint8Array(tail));
+        self.postMessage({blob:new Blob(chunks,{type:'audio/mpeg'})});
+      }catch(e){self.postMessage({error:true});}
+    };
+  `;
+  return new Promise(function(resolve,reject){
+    var url,worker,timeout,done=false;
+    function finish(error,blob){if(done)return;done=true;clearTimeout(timeout);if(worker)worker.terminate();if(url)URL.revokeObjectURL(url);error?reject(error):resolve(blob);}
+    try{
+      url=URL.createObjectURL(new Blob([source],{type:'application/javascript'}));worker=new Worker(url);
+      worker.onmessage=function(e){var d=e.data||{};if(d.error){finish(Error('Não foi possível carregar o conversor MP3. Confira a internet e tente novamente.'));return;}
+        if(d.blob){if(!d.blob.size)finish(Error('O conversor retornou um arquivo vazio.'));else finish(null,d.blob);}
+        else if(typeof d.progress==='number')progress(d.progress);
+      };
+      worker.onerror=function(){finish(Error('Não foi possível executar o conversor MP3 neste navegador. Tente no Chrome ou Safari atualizado.'));};
+      timeout=setTimeout(function(){finish(Error('A conversão MP3 demorou demais. Tente menos repetições.'));},180000);
+      var pcm=new Float32Array(buffer.getChannelData(0));worker.postMessage({pcm:pcm.buffer,rate:buffer.sampleRate},[pcm.buffer]);
+    }catch(e){finish(Error('Não foi possível iniciar a conversão MP3. Abra o aplicativo publicado em HTTPS.'));}
+  });
+}
+
+async function uploadDriveAudio(folder,settings,hash,mp3){
+  if(mp3.size<=0||mp3.size>5000000)throw Error('O MP3 ultrapassa o limite de 5 MB por publicação. Reduza as repetições.');
+  var name='Click Drum - '+slugTitle(settings.title)+' - '+settings.bpm+' BPM - '+hash.slice(0,10)+'.mp3';
+  var metadata={name:name,mimeType:'audio/mpeg',parents:[safeDriveId(folder)],appProperties:{clickdrumAudio:'v1',clickdrumHash:hash}};
+  var boundary='clickdrum_'+hash.slice(0,24);
+  var type='multipart/related; boundary='+boundary;
+  var body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: audio/mpeg\r\n\r\n',mp3,'\r\n--'+boundary+'--\r\n'],{type:type});
+  var file=await driveRequest('/files?uploadType=multipart&fields='+encodeURIComponent(DRIVE_FILE_FIELDS),'POST',body,type,true);
+  safeDriveId(file&&file.id);return file;
+}
+async function publishMp3(signature,events,progress){
+  requireDriveToken();
+  progress('Localizando a pasta Click Drum no Google Drive…');
+  var hash=await lessonHash(signature),settings=JSON.parse(signature),folder=await findDriveFolder(true);
+  var file=await findDriveAudio(folder,hash);
+  if(!file){
+    progress('Preparando o áudio com os timbres reais…');
+    var buffer=await createLessonWav(events,settings.bpm,settings.loops,settings.metro,settings.click);
+    progress('Convertendo para MP3…');
+    var mp3=await mp3Blob(buffer,function(p){progress('Convertendo para MP3… '+p+'%');});
+    progress('Enviando o MP3 para o Google Drive…');
+    file=await uploadDriveAudio(folder,settings,hash,mp3);
+  }
+  progress('Liberando o link público de download…');
+  file=await shareDriveAudio(file.id);
+  return directDriveAudioUrl(file);
+}
+function qrShow(q){$('qr').innerHTML=q.svg;$('qr').classList.remove('hide');$('link').value=q.url;$('link').classList.remove('hide');$('qrhelp').textContent='QR Code de download direto do MP3. Abra o link para testar antes de entregar a folha.';}
+function qrHide(){$('qr').classList.add('hide');$('link').classList.add('hide');$('link').value='';$('qrhelp').textContent='';}
+async function publishAction(print){
+  if(student||cloudBusy)return;
+  var status=$('pdfStatus'),sig=lessonPublishSignature(),events=flat(),share=null;
+  preparedPdf='';preparedPdfSignature='';$('printReady').classList.add('hide');qrHide();
+  saveCurrent(true);if(playing||playStarting)stopPlayback();
+  cloudLock(true);status.classList.remove('warn');
+  try{
+    var url=await publishMp3(sig,events,function(msg){status.textContent=msg;});
+    if(sig!==lessonPublishSignature())throw Error('A partitura foi modificada durante a publicação. Gere novamente para sincronizar o PDF e o áudio.');
+    share=qrVector(url);share.url=url;qrShow(share);
+    status.textContent='MP3 publicado. QR Code pronto para download direto.';
+  }catch(e){
+    status.classList.add('warn');status.textContent=e.message||'Não foi possível publicar o MP3.';
+    if(!driveConfig||!driveHasToken())$('cloudSettings').open=true;
+    if(!print||sig!==lessonPublishSignature()||!confirm(status.textContent+'\n\nDeseja imprimir a folha SEM QR Code?'))return;
+  }finally{cloudLock(false);}
+  if(print){preparedPdf=buildPdf(share);preparedPdfSignature=sig;$('printReady').classList.remove('hide');printPrepared();}
+}
+
+async function refreshCloudFiles(){
+  requireDriveToken();var folder=await findDriveFolder(false),container=$('cloudFiles');
+  container.classList.remove('hide');container.innerHTML='';
+  if(!folder){container.textContent='Nenhum MP3 publicado nesta conta.';return;}
+  var data=await driveRequest(driveQuery(fileQuery(folder),'files('+DRIVE_FILE_FIELDS+'),nextPageToken','createdTime desc'),'GET');
+  var items=data&&data.files||[];
+  if(!items.length){container.textContent='Nenhum MP3 publicado nesta conta.';return;}
+  var head=document.createElement('p');head.className='s';head.textContent='MP3 no Google Drive (até 100 mais recentes). A exclusão permanente invalida os QR Codes correspondentes.';container.appendChild(head);
+  items.forEach(function(o){
+    var id;try{id=safeDriveId(o.id);}catch(e){return;}
+    var row=document.createElement('div');row.className='bar';row.style.margin='6px 0';
+    var a=document.createElement('a');a.href=directDriveAudioUrl(o);a.target='_blank';a.rel='noopener';a.textContent=o.name||'MP3';
+    var del=document.createElement('button');del.type='button';del.textContent='Excluir MP3';
+    del.onclick=async function(){
+      if(cloudBusy||!confirm('Excluir permanentemente '+a.textContent+'? Os QR Codes já impressos para este MP3 deixarão de funcionar.'))return;
+      cloudLock(true);
+      try{
+        var current=await readDriveAudio(id);
+        if(!current||current.trashed||!current.appProperties||current.appProperties.clickdrumAudio!=='v1'||!current.parents||current.parents.indexOf(folder)<0)throw Error('O arquivo não pertence à pasta de áudios do Click Drum.');
+        await driveRequest('/files/'+id,'DELETE');qrHide();preparedPdf='';$('printReady').classList.add('hide');await refreshCloudFiles();cloudStatus('MP3 excluído permanentemente.',false);
+      }catch(e){cloudStatus(e.message,true);}finally{cloudLock(false);}
+    };
+    row.appendChild(a);row.appendChild(del);container.appendChild(row);
+  });
+}
+$('cloudList').onclick=async function(){
+  if(cloudBusy)return;cloudLock(true);
+  try{await refreshCloudFiles();}
+  catch(e){cloudStatus(e.message,true);$('cloudSettings').open=true;}
+  finally{cloudLock(false);}
+};
+
 
 var INS=[['Prato',0],['Chimbal',1],['Chimbal aberto',2],['Ride',3],['Tom 1',4],['Tom 2',5],['Caixa',6],['Surdo',7],['Bumbo',8]];
 
@@ -2789,7 +3101,7 @@ function boot(){
     $('sub').textContent='Toque o botão, acompanhe a partitura e estude junto. Você pode mudar o BPM e ligar o metrônomo.';render();}
   else{document.querySelectorAll('.ed').forEach(function(e){e.classList.remove('hide')});$('studentAudio').classList.add('hide');
     $('sub').textContent='Clique na pauta para colocar notas. Use os comandos junto de cada linha para adicionar, duplicar ou remover e depois gere o QR Code para o aluno.';
-    restoreBase();restoreEditor();}}
+    restoreBase();restoreEditor();restoreCloud();}}
 window.addEventListener('hashchange',function(){if(playing||playStarting)toggle();boot();});
 preD();boot();
 })();
