@@ -1941,10 +1941,13 @@ function mw(m){return m.subs.reduce(function(a,s){return a+bw(s)},0)}
 function tup(t,s){return TS[t][3]?(s===2||s===4||s===8):(s===3||s===6)}
 
 // Pausas e durações são derivadas das posições, nunca gravadas como eventos de áudio.
-function splitDrumVoices(m){
-  var hand=false,foot=false,different=false;
-  for(var c=0;c<cells(m);c++){var h=handNote(m,c),f=!!m.rows[8][c];hand=hand||h;foot=foot||f;different=different||h!==f;}
-  return hand&&foot&&different;
+// Pratos/chimbal dão a condução; caixa, toms, surdo e bumbo formam o grupo
+// dos tambores. Em condução mista, os tambores compartilham as mesmas hastes
+// com os pratos (quando simultâneos), mas suas pausas de ritmo ainda aparecem.
+function hasDrumAccompaniment(m){
+  var cymbal=m.rows.slice(0,4).some(function(row){return row.some(Boolean);});
+  var drum=m.rows.slice(4,NR).some(function(row){return row.some(Boolean);});
+  return cymbal&&drum;
 }
 function beatValue(t){return TS[t][3]?1.5:(TS[t][0].endsWith('/8')?.5:1);}
 function slotValue(t,sub){
@@ -1993,21 +1996,34 @@ function rst(t,cx,d,dy,whole){var names=['semínima','colcheia','semicolcheia','
   if(d)o+='<circle cx="9" cy="58" r="1.6"/>';
   return o+'</g>';
 }
-// Hastes e barras ficam independentes quando o bumbo tem ritmo próprio.
-function rhythmVoice(t,hn,cols,x,cw,down,split){
-  var plan=planBeat(t,hn),g='',group=[],dir=down?-1:1;
-  var restShift=split?(down?22:-13):0;
+// Um único conjunto de hastes, sempre para cima. Não há voz independente de bumbo.
+// As pausas adicionais só pertencem ao grupo dos tambores quando uma condução
+// de pratos continua durante o silêncio. Se toda a bateria fica em silêncio,
+// o desenho usa a pausa comum, sem duplicar figuras.
+function accompanimentRests(t,allOn,drumsOn){
+  var common=planBeat(t,allOn).filter(function(e){return e.rest;});
+  if(!drumsOn)return common.map(function(e){return Object.assign({lower:false},e);});
+  var lower=planBeat(t,drumsOn).filter(function(e){
+    return e.rest&&allOn.slice(e.q,e.q+e.span).some(Boolean);
+  }).map(function(e){return Object.assign({lower:true},e);});
+  var shared=common.filter(function(e){
+    return !lower.some(function(p){return e.q<p.q+p.span&&p.q<e.q+e.span;});
+  }).map(function(e){return Object.assign({lower:false},e);});
+  return shared.concat(lower).sort(function(a,b){return a.q-b.q;});
+}
+function rhythmVoice(t,hn,cols,x,cw,drumsOn){
+  var plan=planBeat(t,hn),g='',group=[];
   function beams(){
     if(!group.length)return;
-    var top=down?94:Math.min.apply(null,group.map(function(o){return o.ymin-26;}));
-    group.forEach(function(o){o.sx=o.cx+(down?-5:5);
-      g+='<line class="voice-stem" x1="'+o.sx+'" x2="'+o.sx+'" y1="'+(down?o.ymin:o.ymax)+'" y2="'+top+'" stroke="#222" stroke-width="1.3"/>';
+    var top=Math.min.apply(null,group.map(function(o){return o.ymin-26;}));
+    group.forEach(function(o){o.sx=o.cx+5;
+      g+='<line class="voice-stem" x1="'+o.sx+'" x2="'+o.sx+'" y1="'+o.ymax+'" y2="'+top+'" stroke="#222" stroke-width="1.3"/>';
       if(o.dot)g+='<circle cx="'+(o.cx+9)+'" cy="'+(o.ymax-2)+'" r="1.5" fill="#222"/>';
     });
     var mx=Math.max.apply(null,group.map(function(o){return o.level;}));
     for(var lv=1;lv<=mx;lv++){
-      var yy=top+(lv-1)*5*dir,bwid=lv===1?3.5:3;
-      if(group.length===1){var o=group[0];g+='<path d="M'+o.sx+' '+yy+' q9 '+(5*dir)+' 3 '+(13*dir)+'" stroke="#222" stroke-width="2.2" fill="none"/>';continue;}
+      var yy=top+(lv-1)*5,bwid=lv===1?3.5:3;
+      if(group.length===1){var o=group[0];g+='<path d="M'+o.sx+' '+yy+' q9 5 3 13" stroke="#222" stroke-width="2.2" fill="none"/>';continue;}
       group.forEach(function(o,i){if(o.level<lv)return;var nx=group[i+1],pv=group[i-1],cn=nx&&nx.level>=lv,cp=pv&&pv.level>=lv;
         if(cn)g+='<line x1="'+o.sx+'" x2="'+nx.sx+'" y1="'+yy+'" y2="'+yy+'" stroke="#222" stroke-width="'+bwid+'"/>';
         else if(!cp)g+='<line x1="'+o.sx+'" x2="'+(o.sx+(nx?7:-7))+'" y1="'+yy+'" y2="'+yy+'" stroke="#222" stroke-width="'+bwid+'"/>';
@@ -2016,14 +2032,18 @@ function rhythmVoice(t,hn,cols,x,cw,down,split){
     group=[];
   }
   plan.forEach(function(e){
-    if(e.rest){beams();g+=rst(e.level,x+(e.q+.5)*cw,e.dot,restShift+(split&&down?Math.max(0,e.level-1)*4:0),false);return;}
+    if(e.rest){beams();return;}
     var c=cols.find(function(o){return o.k===e.q;});if(!c)return;
     var o=Object.assign({},c,e);
     if(e.level===0){beams();group.push(o);beams();}else group.push(o);
   });beams();
+  accompanimentRests(t,hn,drumsOn).forEach(function(e){
+    // Em ritmos mistos a pausa dos tambores fica junto à região inferior da pauta,
+    // na mesma posição temporal da condução, sem uma segunda haste para o bumbo.
+    g+=rst(e.level,x+(e.q+.5)*cw,e.dot,e.lower?12:0,false);
+  });
   if(tup(t,hn.length)&&cols.length){
-    var yy=down?103:Math.min.apply(null,cols.map(function(o){return o.ymin-26;}))-5;
-    // Colchetes/numeração na voz superior ou junto à haste do bumbo.
+    var yy=Math.min.apply(null,cols.map(function(o){return o.ymin-26;}))-5;
     g+='<text x="'+(x+hn.length*cw/2)+'" y="'+yy+'" text-anchor="middle" font-size="10" font-style="italic" font-weight="700" fill="#222" pointer-events="none">'+hn.length+'</text>';
   }
   return g;
@@ -2052,13 +2072,12 @@ function accentGuideTarget(m,c){
   return notes.length===1?notes[0]:-1;
 }
 function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
-  var hasAccent=false,hasGhost=false,showHands=false,hasSplit=false;
+  var hasAccent=false,hasGhost=false,showHands=false;
   for(z=i0;z<j0;z++){ex+=(S[z].rs?14:0)+(S[z].re?10:0);w+=mw(S[z]);
     if(hasHands(S[z])||(!student&&handTargets(S[z]).length))showHands=true;
-    if(splitDrumVoices(S[z]))hasSplit=true;
     S[z].rows.forEach(function(r){if(r.indexOf(2)!==-1)hasAccent=true;if(r.indexOf(3)!==-1)hasGhost=true;});}
   scl=Math.max(hasGhost?1:.8,(AV-X0-ex)/w);w=w*scl+ex-10;
-  var W=X0+w+10,pad=(!student||hasAccent)?40:22,H=135+pad-22+(showHands?16:0)+(hasSplit?10:0),countY=hasSplit?114:104,labelY=(!student||hasAccent)?-28:-12,g='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><g transform="translate(0,'+pad+')">';
+  var W=X0+w+10,pad=(!student||hasAccent)?40:22,H=135+pad-22+(showHands?16:0),countY=104,labelY=(!student||hasAccent)?-28:-12,g='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><g transform="translate(0,'+pad+')">';
   [40,50,60,70,80].forEach(function(y){g+='<line x1="8" x2="'+(X0+w)+'" y1="'+y+'" y2="'+y+'" stroke="#222"/>'});
   g+='<rect x="14" y="40" width="3" height="40" fill="#222"/><rect x="20" y="40" width="3" height="40" fill="#222"/><rect class="ph" x="0" y="12" width="16" height="76" fill="#0FB5F2" opacity="0"/>';
   if(!student)g+='<rect class="drag-target" x="0" y="12" width="16" height="95" rx="3" fill="#0FB5F2" opacity="0"/>';
@@ -2067,10 +2086,10 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
   for(var mi=i0;mi<j0;mi++){
     var m=S[mi],info={sy:sy,cells:[],beats:[]},ci=0;
     if(m.rs){g+=bar(x,3);x+=14;}
-    var me=m.rows.every(function(a){return a.every(function(v){return !v})}),split=splitDrumVoices(m);
+    var me=m.rows.every(function(a){return a.every(function(v){return !v})}),accompaniment=hasDrumAccompaniment(m);
     g+=kindControl(m,mi,x+3,labelY);
     for(var b=0;b<m.subs.length;b++){
-      var sub=m.subs[b],cw=bw(sub)/sub,cols=[],hn=[],handsCols=[],feetCols=[],handsOn=[],feetOn=[];info.beats.push({x:x,w:cw*sub,sub:sub,first:ci});
+      var sub=m.subs[b],cw=bw(sub)/sub,cols=[],hn=[],drumsOn=[];info.beats.push({x:x,w:cw*sub,sub:sub,first:ci});
       for(var q=0;q<sub;q++,ci++){
         var cx=x+q*cw+cw/2,ymin=999,ymax=-1,accented=false;info.cells.push({x:x+q*cw,w:cw});
         g+='<text x="'+cx+'" y="'+countY+'" text-anchor="middle" font-size="'+(q==0?12:(sub==8?8:10))+'" font-weight="'+(q==0?700:400)+'" fill="#666">'+(q==0?(b+1):CNT[sub][q])+'</text>';
@@ -2100,16 +2119,10 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
           }
         }
         if(ymax>=0)cols.push({k:q,sx:cx+5,cx:cx,ymin:ymin,ymax:ymax,accented:accented});hn[q]=ymax>=0;
-        var hy=[];for(var r2=0;r2<8;r2++)if(m.rows[r2][ci])hy.push(ys[r2]);
-        handsOn[q]=hy.length>0;feetOn[q]=!!m.rows[8][ci];
-        if(handsOn[q])handsCols.push({k:q,cx:cx,ymin:Math.min.apply(null,hy),ymax:Math.max.apply(null,hy)});
-        if(feetOn[q])feetCols.push({k:q,cx:cx,ymin:ys[8],ymax:ys[8]});
+        drumsOn[q]=m.rows.slice(4,NR).some(function(row){return !!row[ci];});
       }
       if(me){if(b===0)g+=rst(0,x+mw(m)/2,false,0,true);}
-      else if(split){
-        g+=rhythmVoice(m.t,handsOn,handsCols,x,cw,false,true);
-        g+=rhythmVoice(m.t,feetOn,feetCols,x,cw,true,true);
-      }else g+=rhythmVoice(m.t,hn,cols,x,cw,false,false);
+      else g+=rhythmVoice(m.t,hn,cols,x,cw,accompaniment?drumsOn:null);
       if(cols.length){
         var top=Math.min.apply(null,cols.map(function(o){return o.ymin-26;}));
         // Acento acima da haste/ligadura, acima também do número de quiáltera.
