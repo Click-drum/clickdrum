@@ -173,13 +173,42 @@ button,select,input{touch-action:manipulation}
   .sh-ft{margin-top:0.7mm;font-size:9px;line-height:1.2}
 
 }
+.app-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.app-heading h1{margin:0}
+.account-tools{position:relative;flex:none;display:flex;align-items:center;margin-left:auto}
+.account-connect,.account-menu summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:7px 11px;background:var(--card);color:var(--fg);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.account-menu summary{list-style:none}.account-menu summary::-webkit-details-marker{display:none}
+.account-menu summary:after{content:"▾";font-size:.7rem;margin-left:2px;color:var(--mut)}
+.account-menu[open] summary{border-color:var(--acc)}
+.account-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:min(380px,calc(100vw - 34px));box-sizing:border-box;box-shadow:0 10px 30px #001a2930;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+.account-panel .s{margin:0 0 9px;overflow-wrap:anywhere;font-size:.8rem}
+.account-panel button{font-size:.8rem;padding:6px 9px}
+.account-panel #cloudFiles{margin-top:9px;max-height:320px;overflow:auto;overflow-wrap:anywhere;font-size:.8rem;border-top:1px solid var(--line);padding-top:9px}
+.account-notice{flex:1 0 100%;min-width:0;color:#a32118!important;margin:0!important;overflow-wrap:anywhere}
+#qr a{display:block;outline-offset:5px;border-radius:4px}
+#pdfStatus:empty{display:none}
 .hide{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <header class="brand"><svg viewBox="0 0 2935.42 1011.63" width="186" height="64" role="img" aria-label="Click - Núcleo de Bateria" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" fill-rule="nonzero" d="M1958.9 276.27c20.81,0 39.58,-12.53 47.54,-31.77 7.96,-19.23 3.56,-41.36 -11.15,-56.07 -14.72,-14.72 -36.86,-19.12 -56.08,-11.15 -19.23,7.97 -31.76,26.73 -31.76,47.55 0.01,28.41 23.04,51.44 51.46,51.44zm845.15 51.47c28.38,0 51.38,-23.01 51.38,-51.38 0,-28.38 -23,-51.39 -51.38,-51.39 -28.38,0 -51.38,23.01 -51.38,51.39 0,28.38 23.01,51.38 51.38,51.38zm-60.77 -21.14l-133.13 189.8 0 -412.07 -102.92 0 0 589.79 102.87 0 0.04 -0.09 191.78 -329.81c-25.69,-0.81 -47.78,-15.9 -58.64,-37.63zm73.27 367.51l114.35 0 -135.54 -279.77 -63.24 105.5 84.42 174.26zm-206.45 0.02l0.04 0 0 -0.09 -0.04 0.09zm-142.38 -126.83c-47.94,99.11 -161.2,149.57 -268.06,116.96 -88.18,-26.91 -151.68,-106.61 -158.22,-198.58 -7.91,-111.45 66.57,-210.56 173.89,-235.17 102.09,-23.39 206.79,26.86 252.39,121.14l-53.76 31.04c-18.18,10.5 -40.96,5.75 -54.28,-10.47 -31.93,-38.89 -86.28,-55.69 -137.35,-36.58 -40.21,15.04 -69.82,51.06 -76.81,93.42 -10.96,66.51 32.88,127.32 96.53,139.86 57.07,11.24 114.12,-19.46 136.17,-73.28l89.49 51.65zm-474.05 -264.13c-10.23,6.22 -22.22,9.62 -34.76,9.62 -12.7,0 -24.69,-3.52 -34.87,-9.68l-16.66 391.01 102.95 0 -16.66 -390.96zm-127.75 288l0 102.92 -51.46 0c-70.95,-0.21 -128.42,-57.69 -128.62,-128.64l0 -460.45 102.9 0 0 460.45c0.04,14.19 11.53,25.68 25.71,25.72l51.47 0zm-217.78 -375.94l-29.24 16.88c-32.6,18.82 -73.03,19.97 -105.71,1.27 -29.9,-17.1 -64.03,-26.28 -99.11,-26.16 -107.29,-1.26 -195.3,84.69 -196.6,191.98 1.29,107.3 89.3,193.26 196.6,191.99 53.98,0.19 105.69,-21.64 143.21,-60.45l90.85 52.45c-57.28,70.41 -143.3,111.17 -234.06,110.92 -164.13,1.25 -298.22,-130.77 -299.51,-294.9 1.29,-164.14 135.37,-296.16 299.51,-294.89 90.76,-0.25 176.78,40.51 234.06,110.92z"/><path fill="#fff" fill-rule="nonzero" d="M1126.4 781.33c0,-3.39 2.33,-5.93 5.72,-5.93 1.91,0 3.39,0.84 4.45,2.12l86.45 102.97 0 -99.37c0,-3.18 2.33,-5.72 5.51,-5.72 3.18,0 5.51,2.54 5.51,5.72l0 139.84c0,2.97 -2.33,5.72 -5.51,5.72 -3.18,0 -5.51,-2.75 -5.51,-5.72l0 -23.09 -85.6 -102.13 0 125.22c0,2.97 -2.33,5.72 -5.51,5.72 -3.18,0 -5.51,-2.75 -5.51,-5.72l0 -139.63z"/><path fill="#fff" fill-rule="nonzero" d="M1327.71 770.32c1.06,-1.48 2.54,-2.12 4.03,-2.12 2.96,0 5.08,2.55 5.08,5.09 0,1.27 -0.63,2.55 -1.27,3.39l-22.67 27.12c-0.85,1.07 -2.33,1.91 -3.81,1.91 -2.97,0 -5.3,-2.12 -5.3,-4.87 0,-1.27 0.63,-2.33 1.27,-3.18l22.67 -27.33zm-54.03 50.64c0,-2.96 2.12,-5.29 5.3,-5.29 2.96,0 5.29,2.33 5.29,5.29l0 57.85c0,25.64 15.47,38.78 34.75,38.78 19.5,0 34.75,-13.13 34.75,-38.78l0 -57.85c0,-2.96 2.33,-5.29 5.29,-5.29 2.97,0 5.3,2.33 5.3,5.29l0 57.63c0,31.15 -19.92,48.74 -45.35,48.74 -25.21,0 -45.34,-17.59 -45.34,-48.74l0 -57.63z"/><path fill="#fff" fill-rule="nonzero" d="M1398.06 871.17c0,-31.36 24.37,-56.15 55.52,-56.15 17.59,0 32.21,7.63 41.95,19.07 0.85,1.06 1.7,2.75 1.7,4.03 0,2.76 -2.33,4.87 -5.3,4.87 -1.91,0 -2.97,-1.06 -4.45,-2.33 -8.05,-9.53 -19.7,-15.89 -33.9,-15.89 -25,0 -44.92,20.34 -44.92,46.4 0,25.86 19.92,46.41 44.92,46.41 13.98,0 25.85,-6.36 33.9,-16.1 1.27,-1.27 2.54,-2.33 4.45,-2.33 2.97,0 5.3,2.12 5.3,5.09 0,1.06 -0.85,2.76 -1.7,3.81 -9.74,11.44 -24.37,19.29 -41.95,19.29 -31.15,0 -55.52,-24.79 -55.52,-56.16z"/><path fill="#fff" fill-rule="nonzero" d="M1531.56 780.7c0,-2.96 2.12,-5.29 5.3,-5.29 2.97,0 5.3,2.33 5.3,5.29l0 140.48c0,2.97 -2.33,5.51 -5.3,5.51 -3.18,0 -5.3,-2.54 -5.3,-5.51l0 -140.48z"/><path fill="#fff" fill-rule="nonzero" d="M1575.85 871.17c0,-31.36 24.37,-56.15 55.52,-56.15 14.41,0 27.33,5.3 36.87,13.99 1.06,1.06 1.91,2.54 1.91,4.23 0,1.27 -0.43,2.55 -1.91,4.24l-43.01 51.28c-1.06,1.27 -2.33,1.91 -3.81,1.91 -2.97,0 -5.09,-2.12 -5.09,-4.87 0,-1.06 0.42,-2.33 1.27,-3.39l40.68 -47.89c-7.63,-6.78 -17.59,-9.75 -26.91,-9.75 -25,0 -44.92,20.34 -44.92,46.4 0,25.86 19.92,46.41 44.92,46.41 14.2,0 25.85,-6.36 33.9,-16.1 1.48,-1.27 2.76,-2.33 4.45,-2.33 2.97,0 5.3,2.12 5.3,5.09 0,1.06 -0.85,2.76 -1.7,3.81 -9.75,11.44 -24.36,19.29 -41.95,19.29 -31.15,0 -55.52,-24.79 -55.52,-56.16z"/><path fill="#fff" fill-rule="nonzero" d="M1800.67 871.17c0,-25.85 -19.7,-46.4 -44.71,-46.4 -25.01,0 -44.92,20.55 -44.92,46.4 0,25.64 19.92,46.41 44.92,46.41 25,0 44.71,-20.76 44.71,-46.41zm-100.22 0c0,-31.36 24.37,-56.15 55.52,-56.15 31.14,0 55.3,24.79 55.3,56.15 0,31.36 -24.15,56.16 -55.3,56.16 -31.15,0 -55.52,-24.79 -55.52,-56.16z"/><path fill="#fff" fill-rule="nonzero" d="M2001.77 873.08l0 -3.82c-1.06,-25 -20.34,-44.5 -44.71,-44.5 -25.01,0 -44.92,20.34 -44.92,46.4 0,26.06 19.92,46.41 44.92,46.41 24.36,0 43.65,-19.29 44.71,-44.5zm0 30.09c-9.75,14.62 -26.27,24.15 -45.35,24.15 -30.72,0 -54.88,-24.79 -54.88,-56.16 0,-31.36 24.15,-56.15 54.88,-56.15 19.07,0 35.6,9.54 45.35,24.16l0 -58.48c0,-2.96 2.33,-5.29 5.3,-5.29 2.96,0 5.29,2.33 5.29,5.29l0 140.48c0,2.97 -2.33,5.51 -5.29,5.51 -2.97,0 -5.3,-2.54 -5.3,-5.51l0 -18.01z"/><path fill="#fff" fill-rule="nonzero" d="M2046.07 871.17c0,-31.36 24.37,-56.15 55.51,-56.15 14.41,0 27.34,5.3 36.87,13.99 1.06,1.06 1.91,2.54 1.91,4.23 0,1.27 -0.43,2.55 -1.91,4.24l-43.01 51.28c-1.06,1.27 -2.33,1.91 -3.81,1.91 -2.96,0 -5.09,-2.12 -5.09,-4.87 0,-1.06 0.43,-2.33 1.27,-3.39l40.68 -47.89c-7.62,-6.78 -17.59,-9.75 -26.91,-9.75 -25,0 -44.92,20.34 -44.92,46.4 0,25.86 19.92,46.41 44.92,46.41 14.2,0 25.85,-6.36 33.9,-16.1 1.48,-1.27 2.76,-2.33 4.45,-2.33 2.97,0 5.3,2.12 5.3,5.09 0,1.06 -0.85,2.76 -1.7,3.81 -9.74,11.44 -24.37,19.29 -41.95,19.29 -31.14,0 -55.51,-24.79 -55.51,-56.16z"/><path fill="#fff" fill-rule="nonzero" d="M2277.25 914.82c19.7,0 32.21,-13.14 32.21,-29.88 0,-16.74 -13.35,-30.09 -29.88,-30.09l-11.02 0c-2.96,0 -5.09,-2.33 -5.09,-5.09 0,-2.97 2.12,-5.3 5.09,-5.3l10.17 0c15.89,0 28.61,-12.5 28.61,-28.61 0,-16.1 -11.87,-28.81 -30.94,-28.81l-25.21 0 0 127.77 26.06 0zm-37.08 -132.42c0,-3.18 2.33,-5.51 5.5,-5.51l32 0c24.58,0 41.1,17.17 41.1,38.56 0,13.99 -7.84,28.18 -23.94,33.91 16.53,5.51 26.06,20.34 26.06,36.02 0,22.04 -17.15,39.83 -42.37,39.83l-32.85 0c-3.17,0 -5.5,-2.54 -5.5,-5.72l0 -137.08z"/><path fill="#fff" fill-rule="nonzero" d="M2448.89 873.08l0 -3.82c-1.06,-25 -20.34,-44.5 -44.71,-44.5 -25,0 -44.92,20.34 -44.92,46.4 0,26.06 19.92,46.41 44.92,46.41 24.37,0 43.66,-19.29 44.71,-44.5zm0 30.09c-9.75,14.62 -26.27,24.15 -45.35,24.15 -30.72,0 -54.88,-24.79 -54.88,-56.16 0,-31.36 24.15,-56.15 54.88,-56.15 19.07,0 35.6,9.54 45.35,24.16l0 -18.22c0,-2.96 2.33,-5.3 5.29,-5.3 2.97,0 5.3,2.33 5.3,5.3l0 100.22c0,2.97 -2.33,5.51 -5.3,5.51 -2.96,0 -5.29,-2.54 -5.29,-5.51l0 -18.01z"/><path fill="#fff" fill-rule="nonzero" d="M2486.83 822.01c0,-2.76 2.12,-4.87 4.88,-4.87l14.83 0 0 -22.25c0,-3.17 2.34,-5.29 5.3,-5.29 2.96,0 5.29,2.12 5.29,5.29l0 22.25 30.94 0c2.54,0 4.88,2.12 4.88,4.87 0,2.55 -2.34,4.88 -4.88,4.88l-30.94 0 0 57.42c0,20.55 11.86,32.42 30.94,32.42 2.54,0 4.88,2.12 4.88,4.87 0,2.76 -2.34,5.09 -4.88,5.09 -25,0 -41.53,-16.32 -41.53,-42.38l0 -57.42 -14.83 0c-2.76,0 -4.88,-2.33 -4.88,-4.88z"/><path fill="#fff" fill-rule="nonzero" d="M2573.71 871.17c0,-31.36 24.37,-56.15 55.51,-56.15 14.41,0 27.34,5.3 36.87,13.99 1.06,1.06 1.91,2.54 1.91,4.23 0,1.27 -0.43,2.55 -1.91,4.24l-43.02 51.28c-1.06,1.27 -2.33,1.91 -3.81,1.91 -2.96,0 -5.09,-2.12 -5.09,-4.87 0,-1.06 0.43,-2.33 1.27,-3.39l40.68 -47.89c-7.62,-6.78 -17.59,-9.75 -26.91,-9.75 -25,0 -44.92,20.34 -44.92,46.4 0,25.86 19.92,46.41 44.92,46.41 14.2,0 25.86,-6.36 33.91,-16.1 1.48,-1.27 2.76,-2.33 4.45,-2.33 2.97,0 5.3,2.12 5.3,5.09 0,1.06 -0.85,2.76 -1.69,3.81 -9.75,11.44 -24.37,19.29 -41.96,19.29 -31.14,0 -55.51,-24.79 -55.51,-56.16z"/><path fill="#fff" fill-rule="nonzero" d="M2706.36 856.76c0,-24.37 14.62,-41.75 39.62,-41.75 2.76,0 4.88,2.12 4.88,4.88 0,2.54 -2.33,4.87 -4.88,4.87 -17.37,0 -29.03,11.45 -29.03,32l0 64.41c0,2.97 -2.33,5.51 -5.3,5.51 -3.18,0 -5.29,-2.54 -5.29,-5.51l0 -64.41z"/><path fill="#fff" fill-rule="nonzero" d="M2780.32 820.95c0,-2.96 2.12,-5.29 5.29,-5.29 2.96,0 5.3,2.33 5.3,5.29l0 100.22c0,2.97 -2.33,5.51 -5.3,5.51 -3.18,0 -5.29,-2.54 -5.29,-5.51l0 -100.22zm-2.12 -28.39c0,-4.24 3.18,-7.42 7.42,-7.42 4.03,0 7.42,3.18 7.42,7.42 0,4.03 -3.39,7.42 -7.42,7.42 -4.24,0 -7.42,-3.39 -7.42,-7.42z"/><path fill="#fff" fill-rule="nonzero" d="M2924.83 873.08l0 -3.82c-1.06,-25 -20.34,-44.5 -44.71,-44.5 -25,0 -44.92,20.34 -44.92,46.4 0,26.06 19.92,46.41 44.92,46.41 24.37,0 43.65,-19.29 44.71,-44.5zm0 30.09c-9.75,14.62 -26.27,24.15 -45.35,24.15 -30.72,0 -54.88,-24.79 -54.88,-56.16 0,-31.36 24.15,-56.15 54.88,-56.15 19.07,0 35.6,9.54 45.35,24.16l0 -18.22c0,-2.96 2.33,-5.3 5.29,-5.3 2.97,0 5.3,2.33 5.3,5.3l0 100.22c0,2.97 -2.33,5.51 -5.3,5.51 -2.97,0 -5.29,-2.54 -5.29,-5.51l0 -18.01z"/><path fill="#0FB5F2" fill-rule="nonzero" d="M579.37 961.22l344.05 -259.62c-63.77,135.46 -191.49,235.06 -344.05,259.62zm-483.08 -243.38l333.16 242.88c-145.15,-24.3 -267.48,-116.55 -333.16,-242.88zm364.1 -671.12l-407.35 547.4c-5.57,-28.6 -8.58,-58.11 -8.58,-88.31 0,-239.05 182.78,-436.19 415.92,-459.09zm67.65 45.38l390.5 558.51 -390.5 294.67 0 -853.18zm-327.17 376.47l282.7 202.66 0 274.94 -413.69 -301.59 130.98 -176.02zm126.98 36.32l-100.43 -72 216.84 -291.39 -116.41 363.39zm155.72 111.63l-117.75 -84.41 117.75 -367.57 0 451.98zm483.59 -110.71c0,40.32 -5.23,79.43 -14.99,116.73l-402.7 -575.95c233.98,22.07 417.69,219.56 417.69,459.22zm-461.35 -505.81c-278.91,0 -505.82,226.9 -505.82,505.81 0,47.23 6.53,92.96 18.69,136.36 2.38,6.34 4.65,16.56 7.57,24.61 67.39,200.23 256.9,344.85 479.55,344.85 278.91,0 505.81,-226.91 505.81,-505.82 0,-278.91 -226.9,-505.81 -505.81,-505.81z"/></svg></header>
-<h1>Click <span>Drum</span></h1>
+<div class="app-heading">
+  <h1>Click <span>Drum</span></h1>
+  <div class="account-tools ed">
+    <button type="button" id="cloudLogin" class="account-connect">Conectar com Google</button>
+    <details id="cloudSettings" class="account-menu hide">
+      <summary>Conta Google</summary>
+      <div class="account-panel">
+        <p class="s" id="cloudStatus" role="status" aria-live="polite"></p>
+        <div class="bar"><button type="button" id="cloudSwitch">Trocar conta</button><button type="button" id="cloudLogout">Esquecer conta</button></div>
+        <div class="bar" style="margin-top:8px"><button type="button" id="cloudList">Gerenciar áudios</button></div>
+        <div id="cloudFiles" class="hide"></div>
+      </div>
+    </details>
+  </div>
+  <p class="s hide account-notice ed" id="accountNotice" role="status" aria-live="polite"></p>
+</div>
 <p class="s" id="sub">Escolha o compasso, marque cada compasso como Ritmo ou Virada e clique na pauta para colocar notas (1 compasso por linha). Depois gere o QR Code para o aluno.</p>
 <div class="card ed" id="exercisePanel">
   <label class="ex-title"><b>Título do exercício (PDF)</b>
@@ -251,25 +280,10 @@ button,select,input{touch-action:manipulation}
 
 <div class="card ed">
   <div class="bar"><b>Folha de exercícios (PDF) e QR Code do aluno</b></div>
-  <details id="cloudSettings" style="margin:9px 0">
-    <summary style="cursor:pointer;font-weight:600">Configurar publicação no Google Drive</summary>
-    <div style="margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:10px">
-      <label class="ex-title"><b>ID do cliente OAuth (Google Cloud)</b><input id="driveClientId" type="text" placeholder="...apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
-      <div class="bar"><button type="button" id="cloudSave">Salvar conexão</button><button type="button" id="cloudLogin" class="p">Conectar Google Drive</button><button type="button" id="cloudLogout" class="hide">Esquecer conta</button></div>
-      <p class="s" style="margin:6px 0 0">A conta de professor é lembrada neste navegador. Ao publicar, o Click Drum renova o acesso se necessário. O Google ainda pode pedir confirmação; nenhuma senha ou token é gravado.</p>
-    </div>
-  </details>
-  <p class="s" id="cloudStatus" role="status" aria-live="polite" style="margin:6px 0 9px">Configure o Google Drive uma única vez neste navegador.</p>
-  <div class="bar">
-    <button type="button" id="cloudList">Áudios publicados</button>
-  </div>
-  <div id="cloudFiles" class="hide" style="margin-top:9px"></div>
   <input id="base" type="hidden">
   <div class="bar" style="margin-top:10px"><button class="p" id="pdf">📄 Gerar PDF com QR Code</button><button id="mk">Publicar MP3 / QR Code</button><button id="printReady" class="hide">Imprimir PDF pronto</button></div>
-  <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0">A4 vertical, até sete compassos por página. O QR Code aponta diretamente para o MP3 publicado. Se o navegador exibir data, hora ou endereço, desative Cabeçalhos e rodapés nas opções de impressão.</p>
+  <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0"></p>
   <div id="qr" class="hide"></div>
-  <input id="link" readonly class="hide" aria-label="Link da aula">
-  <p class="s" id="qrhelp" style="margin-top:8px"></p>
 </div>
 </main>
 <div id="sheet"></div>
@@ -3031,13 +3045,14 @@ function makeShare(){
 $('mk').onclick=function(){return publishAction(false);};
 
 // ---- Publicação de MP3 no Google Drive (OAuth: acesso restrito aos arquivos criados pelo app).
-var DRIVE_KEY='clickdrum.drive.v1',DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
-var driveConfig=null,driveToken=null,driveAccount='',driveHint='',driveExpires=0,driveLibraryPromise=null,driveConnectAttempt=0,cloudBusy=false,preparedPdfSignature='';
+var DRIVE_KEY='clickdrum.drive.v1',DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file',DRIVE_CLIENT_ID='204240504828-58ge0d9gdo2rv3q6gbt4ed5u98sp96uc.apps.googleusercontent.com';
+var driveConfig=DRIVE_CLIENT_ID,driveToken=null,driveAccount='',driveHint='',driveExpires=0,driveLibraryPromise=null,driveConnectAttempt=0,cloudBusy=false,preparedPdfSignature='';
 function cloudStatus(t,warn){var el=$('cloudStatus');el.textContent=t;el.classList.toggle('warn',!!warn);}
+function accountNotice(t){var el=$('accountNotice');el.textContent=t||'';el.classList.toggle('hide',!t);}
 function driveHasToken(){return !!driveToken&&Date.now()<driveExpires-60000;}
 function cloudLock(on){
   cloudBusy=on;
-  ['cloudSave','cloudLogin','cloudLogout','cloudList','pdf','mk','driveClientId'].forEach(function(id){$(id).disabled=on;});
+  ['cloudLogin','cloudSwitch','cloudLogout','cloudList','pdf','mk'].forEach(function(id){$(id).disabled=on;});
 }
 function safeDriveClientId(value){
   value=String(value||'').trim();
@@ -3050,12 +3065,14 @@ function persistCloud(){
   catch(e){return false;}
 }
 function showDriveAccount(){
-  var connected=driveHasToken();
-  $('cloudLogout').classList.toggle('hide',!driveToken&&!driveHint);
-  $('cloudLogin').textContent=(connected||driveHint)?'Trocar conta Google':'Conectar Google Drive';
-  if(connected)cloudStatus('Google Drive conectado'+(driveAccount?': '+driveAccount:'')+'.',false);
-  else if(driveHint)cloudStatus('Conta lembrada: '+driveHint+'. O acesso será renovado ao publicar, se necessário.',false);
-  else cloudStatus(driveConfig?'Conexão salva. Basta clicar em Gerar PDF ou Publicar MP3 para autorizar.':'Configure o Google Drive uma única vez neste navegador.',false);
+  var connected=driveHasToken(),known=!!(driveHint||connected);
+  $('cloudLogin').classList.toggle('hide',known);
+  $('cloudSettings').classList.toggle('hide',!known);
+  if(!known)$('cloudSettings').open=false;
+  if(connected)cloudStatus(driveAccount?'Conectado: '+driveAccount:'Conta Google conectada.',false);
+  else if(driveHint)cloudStatus('Conta: '+driveHint+'. O acesso será renovado ao publicar, se necessário.',false);
+  else cloudStatus('',false);
+  $('cloudLogout').classList.toggle('hide',!known);
 }
 function googleLibrary(){
   if(window.google&&window.google.accounts&&window.google.accounts.oauth2)return Promise.resolve();
@@ -3070,20 +3087,16 @@ function googleLibrary(){
   return driveLibraryPromise;
 }
 function restoreCloud(){
-  var previous=driveConfig,previousHint=driveHint;driveConfig=null;driveHint='';
-  try{var data=JSON.parse(localStorage.getItem(DRIVE_KEY)||'null');if(data&&data.clientId){
-    driveConfig=safeDriveClientId(data.clientId);
-    driveHint=safeAccountHint(data.accountHint);
-  }}catch(e){}
+  var previous=driveConfig,previousHint=driveHint;driveConfig=DRIVE_CLIENT_ID;driveHint='';
+  try{var data=JSON.parse(localStorage.getItem(DRIVE_KEY)||'null');
+    if(data&&data.clientId===DRIVE_CLIENT_ID)driveHint=safeAccountHint(data.accountHint);
+  }catch(e){}
   if(previous!==driveConfig||(previousHint&&driveHint!==previousHint))resetDriveToken();
-  if(driveConfig){$('driveClientId').value=driveConfig;googleLibrary().catch(function(){});}
-  $('cloudSettings').open=!driveConfig;showDriveAccount();
+  // Não exige que o professor configure nada. Pré-carrega o login para o clique real.
+  googleLibrary().catch(function(){});
+  $('cloudSettings').open=false;showDriveAccount();accountNotice('');
 }
-function requireDriveConfig(){
-  if(!driveConfig)throw Error('Configure e salve o ID OAuth do Google Cloud primeiro.');
-  if(safeDriveClientId($('driveClientId').value)!==driveConfig)throw Error('Clique em Salvar conexão antes de continuar.');
-  return driveConfig;
-}
+function requireDriveConfig(){return DRIVE_CLIENT_ID;}
 function safeAccountHint(value){var v=String(value||'').trim();return v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?v:'';}
 function resetDriveToken(){driveToken=null;driveExpires=0;driveAccount='';}
 function requireDriveToken(){
@@ -3110,23 +3123,12 @@ async function driveRequest(path,method,body,contentType,upload){
   if(!res.ok){if(res.status===401){resetDriveToken();showDriveAccount();}throw driveError(res,data);}
   return data;
 }
-$('cloudSave').onclick=function(){
-  if(cloudBusy)return;
-  try{
-    var id=safeDriveClientId($('driveClientId').value);
-    if(id!==driveConfig){resetDriveToken();driveHint='';$('cloudFiles').classList.add('hide');}
-    driveConfig=id;$('driveClientId').value=id;
-    var saved=persistCloud();showDriveAccount();
-    if(!saved)cloudStatus('Conexão pronta, mas o navegador não permitiu armazenar o ID OAuth.',true);
-    googleLibrary().catch(function(e){cloudStatus(e.message,true);});
-  }catch(e){cloudStatus(e.message,true);}
-};
 // Disparar a autorização no gesto real de publicar/listar, antes de qualquer espera.
 // A chave OAuth é pública. O token temporário continua exclusivamente em memória.
 function authorizeDrive(forceAccount){
   var clientId;try{
     clientId=requireDriveConfig();
-    if(location.protocol==='file:'||location.origin!=='https://danielpolinario.github.io')throw Error('Abra o Click Drum no endereço publicado https://danielpolinario.github.io/clickdrum/ para autorizar a conta Google.');
+    if(location.protocol==='file:'||location.origin!=='https://danielpolinario.github.io')throw Error('Abra a versão online do Click Drum para conectar sua conta Google.');
   }catch(e){return Promise.reject(e);}
   if(!forceAccount&&driveHasToken())return Promise.resolve();
   if(!window.google||!window.google.accounts||!window.google.accounts.oauth2){
@@ -3149,7 +3151,7 @@ function authorizeDrive(forceAccount){
         client_id:clientId,scope:DRIVE_SCOPE,include_granted_scopes:false,
         callback:async function(resp){
           if(attempt!==driveConnectAttempt)return;
-          if(!resp||resp.error||!resp.access_token){finish(Error('O Google não concedeu o acesso. Tente novamente; se precisar, use Trocar conta Google.'));return;}
+          if(!resp||resp.error||!resp.access_token){finish(Error('O Google não concedeu o acesso. Tente novamente ou escolha outra conta.'));return;}
           if(window.google.accounts.oauth2.hasGrantedAllScopes&&!window.google.accounts.oauth2.hasGrantedAllScopes(resp,DRIVE_SCOPE)){finish(Error('Autorize o acesso aos arquivos criados pelo Click Drum.'));return;}
           driveToken=resp.access_token;driveExpires=Date.now()+(Number(resp.expires_in)||3600)*1000;driveAccount='';
           try{
@@ -3157,7 +3159,8 @@ function authorizeDrive(forceAccount){
             if(attempt!==driveConnectAttempt)return;
             var verified=safeAccountHint(info&&info.user&&info.user.emailAddress);
             if(!verified)throw Error('Não foi possível confirmar a conta Google. Tente conectar novamente.');
-            if(hint&&verified.toLowerCase()!==hint.toLowerCase())throw Error('A conta retornada é diferente da conta lembrada. Use Trocar conta Google para mudar de conta.');
+            if(hint&&verified.toLowerCase()!==hint.toLowerCase())throw Error('O Google retornou outra conta. Abra Conta Google e escolha Trocar conta.');
+            if(driveHint&&driveHint.toLowerCase()!==verified.toLowerCase())clearPublicationPreview();
             driveAccount=verified;driveHint=verified;persistCloud();
             $('cloudFiles').classList.add('hide');$('cloudSettings').open=false;finish();
           }catch(e){finish(e);}
@@ -3166,19 +3169,22 @@ function authorizeDrive(forceAccount){
       };
       if(hint)config.login_hint=hint;
       var client=window.google.accounts.oauth2.initTokenClient(config);
-      client.requestAccessToken({prompt:forceAccount?'select_account':''});
-    }catch(e){finish(Error('Não foi possível iniciar a autorização. Confira o ID OAuth e a origem do aplicativo.'));}
+      client.requestAccessToken({prompt:(forceAccount||!hint)?'select_account':''});
+    }catch(e){finish(Error('Não foi possível iniciar a conexão com o Google. Tente novamente.'));}
   });
 }
-$('cloudLogin').onclick=async function(){
-  if(cloudBusy)return;cloudLock(true);
+async function connectFromAccount(){
+  if(cloudBusy)return;cloudLock(true);accountNotice('');
   try{await authorizeDrive(true);}
-  catch(e){cloudStatus(e.message,true);}
+  catch(e){accountNotice(e.message||'Não foi possível conectar com o Google.');cloudStatus(e.message,true);}
   finally{cloudLock(false);}
-};
+}
+$('cloudLogin').onclick=connectFromAccount;$('cloudSwitch').onclick=connectFromAccount;
 $('cloudLogout').onclick=function(){
   if(cloudBusy)return;
-  resetDriveToken();driveHint='';persistCloud();driveConnectAttempt++;showDriveAccount();$('cloudSettings').open=true;$('cloudFiles').classList.add('hide');
+  resetDriveToken();driveHint='';persistCloud();driveConnectAttempt++;
+  $('cloudSettings').open=false;$('cloudFiles').classList.add('hide');$('cloudFiles').innerHTML='';
+  accountNotice('');clearPublicationPreview();showDriveAccount();
 };
 function lessonPublishSignature(){
   return JSON.stringify({version:'mp3-128-v1',title:$('pt').value.trim(),score:enc(),bpm:+$('bpm').value||80,loops:1,metro:$('met').checked,click:+$('cvol').value||0});
@@ -3301,13 +3307,14 @@ async function publishMp3(signature,events,progress){
   file=await shareDriveAudio(file.id);
   return directDriveAudioUrl(file);
 }
-function qrShow(q){$('qr').innerHTML=q.svg;$('qr').classList.remove('hide');$('link').value=q.url;$('link').classList.remove('hide');$('qrhelp').textContent='QR Code de download direto do MP3. Abra o link para testar antes de entregar a folha.';}
-function qrHide(){$('qr').classList.add('hide');$('link').classList.add('hide');$('link').value='';$('qrhelp').textContent='';}
+function qrShow(q){var a=document.createElement('a');a.href=q.url;a.target='_blank';a.rel='noopener';a.title='Testar áudio da aula';a.setAttribute('aria-label','Testar download do áudio da aula');a.innerHTML=q.svg;$('qr').innerHTML='';$('qr').appendChild(a);$('qr').classList.remove('hide');}
+function qrHide(){$('qr').classList.add('hide');$('qr').innerHTML='';}
+function clearPublicationPreview(){preparedPdf='';preparedPdfSignature='';$('printReady').classList.add('hide');qrHide();$('pdfStatus').textContent='';}
 async function publishAction(print){
   if(student||cloudBusy)return;
   var status=$('pdfStatus'),sig=lessonPublishSignature(),events=flat(),share=null;
   preparedPdf='';preparedPdfSignature='';$('printReady').classList.add('hide');qrHide();
-  saveCurrent(true);if(playing||playStarting)stopPlayback();
+  saveCurrent(true);if(playing||playStarting)stopPlayback();accountNotice('');
   cloudLock(true);status.classList.remove('warn');
   try{
     if(!driveHasToken())status.textContent='Renovando o acesso ao Google Drive…';
@@ -3318,7 +3325,6 @@ async function publishAction(print){
     status.textContent='MP3 publicado. QR Code pronto para download direto.';
   }catch(e){
     status.classList.add('warn');status.textContent=e.message||'Não foi possível publicar o MP3.';
-    if(!driveConfig)$('cloudSettings').open=true;
     if(!print||sig!==lessonPublishSignature()||!confirm(status.textContent+'\n\nDeseja imprimir a folha SEM QR Code?'))return;
   }finally{cloudLock(false);}
   if(print){preparedPdf=buildPdf(share);preparedPdfSignature=sig;$('printReady').classList.remove('hide');printPrepared();}
@@ -3352,11 +3358,14 @@ async function refreshCloudFiles(){
 }
 $('cloudList').onclick=async function(){
   if(cloudBusy)return;cloudLock(true);
-  try{await authorizeDrive(false);await refreshCloudFiles();}
-  catch(e){cloudStatus(e.message,true);if(!driveConfig)$('cloudSettings').open=true;}
+  accountNotice('');
+  try{await authorizeDrive(false);await refreshCloudFiles();$('cloudSettings').open=true;}
+  catch(e){cloudStatus(e.message,true);$('cloudSettings').open=true;}
   finally{cloudLock(false);}
 };
 
+
+$('cloudSettings').addEventListener('toggle',function(){if(!this.open){$('cloudFiles').classList.add('hide');$('cloudFiles').innerHTML='';}});
 
 var INS=[['Prato',0],['Chimbal',1],['Chimbal aberto',2],['Ride',3],['Tom 1',4],['Tom 2',5],['Caixa',6],['Surdo',7],['Bumbo',8]];
 
