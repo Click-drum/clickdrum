@@ -91,20 +91,22 @@ button,select,input{touch-action:manipulation}
   html,body{margin:0!important;padding:0!important;background:#fff!important}
   body.printing main{display:none!important}
   body.printing #sheet{display:block!important;width:100%;margin:0;padding:0}
-  .sh-page{width:100%;min-height:270mm;box-sizing:border-box;display:flex;flex-direction:column}
-  .sh-head,.sh-ex,.sh-qrfooter,.sh-ft{flex-shrink:0}
-  .sh-qrfooter{margin-top:auto}
-  .sh-page.no-qr .sh-ft{margin-top:auto}
-
-  .sh-head{padding:4mm 5mm;border-radius:3mm;gap:4mm}
-  .sh-head h2{font-size:21px}
-  .sh-head small{font-size:12px}
-  .sh-ex{padding:2.5mm 3mm 1.5mm;margin:3mm 0;border-radius:3mm;break-inside:avoid;page-break-inside:avoid}
-  .sh-ex svg{display:block;width:100%;height:auto;max-height:35mm}
-  .sh-page:not(.no-qr) .sh-ex{margin:1.5mm 0;padding:2mm 3mm 1mm}
-  .sh-ft{margin-top:1.5mm;font-size:10px}
+  /* Cinco linhas por folha; a área do QR mantém o tamanho necessário para leitura. */
+  .sh-page{width:100%;height:270mm;box-sizing:border-box;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid}
+  .sh-head,.sh-qrfooter,.sh-ft{flex:none}
+  .sh-head{padding:3mm 4mm;border-radius:3mm;gap:3mm}
+  .sh-head h2{font-size:19px;line-height:1.15}
+  .sh-head small{font-size:11px}
+  .sh-lines{flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:1.5mm;margin:2mm 0;break-inside:avoid;page-break-inside:avoid}
+  .sh-ex{min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:0.3mm;margin:0;padding:1mm 2mm;border-width:1px;border-radius:2mm;break-inside:avoid;page-break-inside:avoid}
+  .sh-exh{gap:6px;margin:0;flex-wrap:nowrap;line-height:1.15}
+  .sh-exh b{padding:2px 9px;font-size:12px}
+  .sh-exh span{padding:1px 6px;font-size:10px}
+  .sh-ex svg{display:block;width:100%!important;height:100%!important;min-width:0;min-height:0;max-height:none}
+  .sh-qrfooter{gap:4mm;padding:1mm 2mm;margin:0}
   .sh-qrfooter strong{font-size:14px}
   .sh-qrfooter p{font-size:11px}
+  .sh-ft{margin-top:1mm;font-size:10px;line-height:1.2}
 
 }
 .hide{display:none!important}
@@ -126,7 +128,12 @@ button,select,input{touch-action:manipulation}
   <p id="saveStatus" class="ex-storage" role="status" aria-live="polite">Preparando salvamento automático…</p>
   <details style="margin-top:9px">
     <summary style="cursor:pointer;font-weight:600">Exercícios salvos <span id="savedCount">(0)</span></summary>
-    <div class="bar" style="margin-top:9px"><select id="savedEx" aria-label="Exercícios salvos"></select><button id="openEx">Abrir</button><button type="button" id="deleteEx" title="Excluir a aula selecionada">Excluir</button></div>
+    <div class="bar" style="margin-top:9px"><select id="savedEx" aria-label="Exercícios salvos"></select><button id="openEx">Abrir</button><button type="button" id="duplicateEx">Duplicar e renomear</button><button type="button" id="deleteEx" title="Excluir a aula selecionada">Excluir</button></div>
+    <div id="copyExPanel" class="hide" style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;">
+      <label class="ex-title" for="copyExTitle"><b>Nome da nova aula</b><input id="copyExTitle" maxlength="120" autocomplete="off" placeholder="Nome da cópia" style="width:100%"></label>
+      <div class="bar"><button type="button" class="p" id="createCopyEx">Criar cópia</button><button type="button" id="cancelCopyEx">Cancelar</button></div>
+      <p id="copyExStatus" class="ex-storage warn" role="status" aria-live="polite"></p>
+    </div>
     <div class="bar" style="margin-top:9px"><button id="exportEx">Exportar backup</button><button id="importEx">Importar backup</button><input id="importExFile" type="file" accept=".json,application/json" hidden></div>
     <p class="s" style="margin:8px 0 0">Os exercícios ficam neste navegador. Ao gerar o PDF, uma cópia da partitura também é salva na lista. Guarde o backup JSON para recuperar suas partituras em outro aparelho ou se os dados do navegador forem apagados.</p>
   </details>
@@ -192,7 +199,7 @@ button,select,input{touch-action:manipulation}
   <label style="margin-top:10px;display:block">Endereço publicado do Click Drum (HTTPS)
     <input id="base" type="url" placeholder="https://usuario.github.io/click-drum/" style="width:100%;margin-top:4px" autocomplete="url"></label>
   <div class="bar" style="margin-top:10px"><button class="p" id="pdf">📄 Gerar PDF com QR Code</button><button id="mk">Gerar QR Code</button></div>
-  <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0">A4 vertical, um compasso por linha, com acesso ao áudio no rodapé. Selecione A4 e desative cabeçalhos e rodapés do navegador ao imprimir.</p>
+  <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0">A4 vertical, até cinco compassos por página, um por linha, com acesso ao áudio no rodapé. Selecione A4 e desative cabeçalhos e rodapés do navegador ao imprimir.</p>
   <div id="qr" class="hide"></div>
   <input id="link" readonly class="hide" aria-label="Link da aula">
   <p class="s" id="qrhelp" style="margin-top:8px"></p>
@@ -1889,7 +1896,7 @@ $('ex').onclick=ex;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 // ---- título, partituras salvas e backup da folha
 var EX_KEY='clickdrum.exercises.v1',draftReady=false,storageBlocked=false;
-var exerciseStore={version:1,draft:null,saved:[]};
+var exerciseStore={version:1,draft:null,saved:[]},pendingCopyId=null;
 function showSave(message,warn){var el=$('saveStatus');if(el.textContent!==message)el.textContent=message;el.classList.toggle('warn',!!warn);}
 function snapshot(){return {title:$('pt').value.trim(),score:enc()};}
 function validSnapshot(o){
@@ -1923,22 +1930,33 @@ function refreshSaved(preselect){
   if(!exerciseStore.saved.length){var empty=document.createElement('option');empty.textContent='Nenhum exercício salvo';empty.value='';el.appendChild(empty);}
   exerciseStore.saved.forEach(function(o){var opt=document.createElement('option');opt.value=o.id;opt.textContent=(o.title||'Exercícios de bateria')+' · '+new Date(o.date).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});el.appendChild(opt);});
   if(exerciseStore.saved.some(function(o){return o.id===v}))el.value=v;
-  $('savedCount').textContent='('+exerciseStore.saved.length+')';$('openEx').disabled=!exerciseStore.saved.length;$('deleteEx').disabled=!exerciseStore.saved.length;
+  $('savedCount').textContent='('+exerciseStore.saved.length+')';$('openEx').disabled=!exerciseStore.saved.length;$('deleteEx').disabled=!exerciseStore.saved.length;$('duplicateEx').disabled=!exerciseStore.saved.length;
 }
 function appendSaved(o,date){
   var found=exerciseStore.saved.find(function(r){return sameSnapshot(r,o);});
   if(found)return found.id;
   var id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-  exerciseStore.saved.unshift({id:id,title:o.title,score:o.score,date:date||new Date().toISOString()});
+  var entry={id:id,title:o.title,score:o.score,date:date||new Date().toISOString()};
+  if(o.copy===true)entry.copy=true;
+  exerciseStore.saved.unshift(entry);
   return id;
 }
 function saveCurrent(explicit){
   var d=snapshot();
   if(!validSnapshot(d)){showSave('Confira o BPM antes de salvar o exercício.',true);return false;}
+  var prevSaved=exerciseStore.saved.slice(),prevDraft=exerciseStore.draft,prevCopy=exerciseStore.workingCopyId;
   exerciseStore.draft=d;
-  var id=appendSaved(d);refreshSaved(id);
-  if(!persist())return false;
-  if(explicit)showSave('Exercício salvo. Você poderá reabri-lo pela lista.',false);
+  // Apenas uma cópia aberta pode ser atualizada no lugar. Aulas originais continuam preservadas.
+  var copy=exerciseStore.saved.find(function(o){return o.id===exerciseStore.workingCopyId&&o.copy===true&&o.title===d.title;});
+  var id;
+  if(copy){
+    id=copy.id;exerciseStore.saved=exerciseStore.saved.map(function(o){return o.id===id?Object.assign({},o,{score:d.score}):o;});
+  }else{
+    exerciseStore.workingCopyId=null;id=appendSaved(d);
+  }
+  if(!persist()){exerciseStore.saved=prevSaved;exerciseStore.draft=prevDraft;exerciseStore.workingCopyId=prevCopy;refreshSaved();return false;}
+  refreshSaved(id);
+  if(explicit)showSave(copy?'Cópia atualizada. A aula original foi preservada.':'Exercício salvo. Você poderá reabri-lo pela lista.',false);
   return true;
 }
 function hasWork(){return !!$('pt').value.trim()||S.some(function(m){return m.rows.some(function(a){return a.some(Boolean)});});}
@@ -1955,9 +1973,11 @@ function restoreEditor(){
     if(raw){var data=JSON.parse(raw);
       if(data.version!==1||!Array.isArray(data.saved)||(data.draft&&!validSnapshot(data.draft))||data.saved.some(function(o){return !validSnapshot(o)||typeof o.id!=='string'||!Number.isFinite(Date.parse(o.date));}))throw Error('invalid data');
       exerciseStore=data;
+      if(!data.draft||!data.saved.some(function(o){return o.id===data.workingCopyId&&o.copy===true&&o.title===data.draft.title;}))exerciseStore.workingCopyId=null;
     }
   }catch(e){storageBlocked=true;}
-  if(!exerciseStore.draft||!applySnapshot(exerciseStore.draft)){ $('pt').value='';ex(); }
+  if(!exerciseStore.draft||!applySnapshot(exerciseStore.draft)){ exerciseStore.workingCopyId=null;$('pt').value='';ex(); }
+  closeCopyPanel();
   refreshSaved();draftReady=true;autosave();
 }
 $('pt').addEventListener('input',autosave);
@@ -1965,12 +1985,54 @@ $('bpm').addEventListener('input',autosave);
 $('saveEx').onclick=function(){saveCurrent(true);};
 $('newEx').onclick=function(){
   if(hasWork()&&!saveCurrent(false))return;
+  closeCopyPanel();exerciseStore.workingCopyId=null;
   if(playing||playStarting)toggle();var t=S[0].t;S=[mk(t)];sel=0;$('pt').value='';refresh();$('pt').focus();
 };
 $('openEx').onclick=function(){
   var target=exerciseStore.saved.find(function(o){return o.id===$('savedEx').value;});if(!target)return;
   if(hasWork()&&!sameSnapshot(snapshot(),target)&&!saveCurrent(false))return;
-  if(applySnapshot(target)){var ok=autosave();refreshSaved(target.id);if(ok)showSave('Exercício aberto: '+(target.title||'Exercícios de bateria'),false);}
+  // Salvar uma cópia aberta pode ter atualizado o objeto selecionado.
+  target=exerciseStore.saved.find(function(o){return o.id===target.id;})||target;
+  if(applySnapshot(target)){closeCopyPanel();exerciseStore.workingCopyId=target.copy===true?target.id:null;var ok=autosave();refreshSaved(target.id);if(ok)showSave('Exercício aberto: '+(target.title||'Exercícios de bateria'),false);}
+};
+// Duplicar uma aula salva, com nome próprio e partitura independente.
+function closeCopyPanel(){pendingCopyId=null;$('copyExPanel').classList.add('hide');$('copyExStatus').textContent='';}
+function titleUsed(name){var k=name.trim().toLocaleLowerCase('pt-BR');return exerciseStore.saved.some(function(o){return (o.title||'Exercícios de bateria').trim().toLocaleLowerCase('pt-BR')===k;});}
+function suggestedCopyName(name){
+  var base=name||'Exercícios de bateria',n=1,tail,candidate;
+  do{tail=n===1?' (cópia)':' (cópia '+n+')';candidate=base.slice(0,120-tail.length).trim()+tail;n++;}while(titleUsed(candidate));
+  return candidate;
+}
+$('duplicateEx').onclick=function(){
+  var target=exerciseStore.saved.find(function(o){return o.id===$('savedEx').value;});if(!target)return;
+  pendingCopyId=target.id;$('copyExTitle').value=suggestedCopyName(target.title);$('copyExStatus').textContent='';
+  $('copyExPanel').classList.remove('hide');$('copyExTitle').focus();$('copyExTitle').select();
+};
+$('cancelCopyEx').onclick=closeCopyPanel;
+$('savedEx').addEventListener('change',closeCopyPanel);
+$('copyExTitle').addEventListener('input',function(){$('copyExStatus').textContent='';});
+$('copyExTitle').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('createCopyEx').click();}else if(e.key==='Escape'){e.preventDefault();closeCopyPanel();}});
+$('createCopyEx').onclick=function(){
+  var target=exerciseStore.saved.find(function(o){return o.id===pendingCopyId;});if(!target){closeCopyPanel();return;}
+  var name=$('copyExTitle').value.trim();
+  if(!name||name.length>120){$('copyExStatus').textContent='Informe um nome de 1 a 120 caracteres.';$('copyExTitle').focus();return;}
+  if(titleUsed(name)){$('copyExStatus').textContent='Esse nome já existe. Escolha um nome diferente para a cópia.';$('copyExTitle').focus();return;}
+  var data={title:name,score:target.score,copy:true},previousEditor=snapshot();
+  // A cópia usa a partitura salva selecionada; alterações atuais são preservadas separadamente.
+  if(hasWork()&&!sameSnapshot(previousEditor,target)&&!saveCurrent(false)){$('copyExStatus').textContent='Não foi possível preservar o exercício atual. Exporte um backup antes de continuar.';return;}
+  if(titleUsed(name)){$('copyExStatus').textContent='Esse nome já existe. Escolha outro nome para a cópia.';return;}
+  var prevSaved=exerciseStore.saved.slice(),prevDraft=exerciseStore.draft,prevCopy=exerciseStore.workingCopyId;
+  var id=appendSaved(data);exerciseStore.draft=cleanSnapshot(data);exerciseStore.workingCopyId=id;
+  if(!persist()){
+    exerciseStore.saved=prevSaved;exerciseStore.draft=prevDraft;exerciseStore.workingCopyId=prevCopy;refreshSaved(target.id);
+    $('copyExStatus').textContent='Não foi possível salvar a cópia. Exporte um backup e tente novamente.';return;
+  }
+  if(!applySnapshot(data)){
+    exerciseStore.saved=prevSaved;exerciseStore.draft=prevDraft;exerciseStore.workingCopyId=prevCopy;persist();refreshSaved(target.id);
+    $('copyExStatus').textContent='Não foi possível abrir a partitura copiada.';return;
+  }
+  refreshSaved(id);closeCopyPanel();
+  showSave('Cópia criada: '+name+'. Edite as notas e clique em Salvar exercício. A aula original foi preservada.',false);
 };
 $('deleteEx').onclick=function(){
   var target=exerciseStore.saved.find(function(o){return o.id===$('savedEx').value;});if(!target)return;
@@ -1979,14 +2041,15 @@ $('deleteEx').onclick=function(){
   if(current)message+='\n\nEsta aula está aberta e sem alterações. O editor também será limpo para evitar que ela seja salva novamente.';
   message+='\n\nPDFs e QR Codes já compartilhados continuarão válidos. Esta ação não pode ser desfeita sem um backup.';
   if(!confirm(message))return;
-  var oldSaved=exerciseStore.saved,oldDraft=exerciseStore.draft;
+  var oldSaved=exerciseStore.saved,oldDraft=exerciseStore.draft,oldCopy=exerciseStore.workingCopyId;
   exerciseStore.saved=oldSaved.filter(function(o){return o.id!==target.id;});
   if(current)exerciseStore.draft=null;
+  if(current||exerciseStore.workingCopyId===target.id)exerciseStore.workingCopyId=null;
   if(!persist()){
-    exerciseStore.saved=oldSaved;exerciseStore.draft=oldDraft;refreshSaved(target.id);return;
+    exerciseStore.saved=oldSaved;exerciseStore.draft=oldDraft;exerciseStore.workingCopyId=oldCopy;refreshSaved(target.id);return;
   }
   if(current){if(playing||playStarting)stopPlayback();var t=S[0].t;S=[mk(t)];sel=0;$('pt').value='';refresh();}
-  refreshSaved();showSave('Aula excluída: '+name,false);
+  closeCopyPanel();refreshSaved();showSave('Aula excluída: '+name,false);
 };
 $('exportEx').onclick=function(){
   if(validSnapshot(snapshot()))exerciseStore.draft=snapshot();
@@ -2003,7 +2066,7 @@ $('importExFile').onchange=async function(){
     if(!data||data.version!==1||!Array.isArray(data.saved)||data.saved.some(function(o){return !validSnapshot(o);})||(data.draft&&!validSnapshot(data.draft)))throw Error('invalid');
     var before=exerciseStore.saved.length,id;
     // Mesclar, sem substituir nem excluir nenhuma partitura existente.
-    data.saved.slice().reverse().forEach(function(o){id=appendSaved(cleanSnapshot(o),Number.isFinite(Date.parse(o.date))?o.date:undefined);});
+    data.saved.slice().reverse().forEach(function(o){id=appendSaved(Object.assign(cleanSnapshot(o),{copy:o.copy===true}),Number.isFinite(Date.parse(o.date))?o.date:undefined);});
     if(data.draft)id=appendSaved(cleanSnapshot(data.draft));
     refreshSaved(id);
     if(persist())showSave((exerciseStore.saved.length-before)+' exercício(s) importado(s). Abra pela lista.',false);
@@ -2032,12 +2095,13 @@ $('pdf').onclick=function(){
   }
   var ttl=esc($('pt').value.trim()||'Exercícios de bateria'),bpm=+$('bpm').value||80,ts=TS[S[0].t][0],
       logo=document.querySelector('header.brand svg').outerHTML,
-      perPage=share&&share.mm>44?3:4,pages=Math.ceil(S.length/perPage),h='';
+      perPage=5,pages=Math.ceil(S.length/perPage),h='';
   for(var pg=0;pg<pages;pg++){
-    h+='<div class="sh-page'+(share?'':' no-qr')+'"><div class="sh-head"><div><h2>'+ttl+'</h2><small>Compasso '+ts+' · ♩ = '+bpm+' BPM</small></div><div style="width:150px;flex:none">'+logo.replace(/width="\d+" height="\d+"/,'width="150" height="52"')+'</div></div>';
+    h+='<div class="sh-page'+(share?'':' no-qr')+'"><div class="sh-head"><div><h2>'+ttl+'</h2><small>Compasso '+ts+' · ♩ = '+bpm+' BPM</small></div><div style="width:150px;flex:none">'+logo.replace(/width="\d+" height="\d+"/,'width="150" height="52"')+'</div></div><div class="sh-lines">';
     for(var i=pg*perPage;i<Math.min(S.length,pg*perPage+perPage);i++){
       h+='<section class="sh-ex"><div class="sh-exh"><b>Exercício '+(i+1)+'</b><span>'+(S[i].k?'Virada':'Ritmo')+'</span><span>♩ = '+bpm+'</span></div>'+printStaff(i,i%perPage===0)+'</section>';
     }
+    h+='</div>';
     if(share)h+='<div class="sh-qrfooter"><div class="qimg" style="width:'+share.mm+'mm">'+share.svg+'</div><div><strong>Ouça e baixe o áudio desta aula</strong><p>Escaneie o QR Code com a câmera do celular.</p><a href="'+esc(share.url)+'">Abrir aula e baixar áudio</a></div></div>';
     h+='<div class="sh-ft">Click · Núcleo de Bateria'+(pages>1?' · '+(pg+1)+'/'+pages:'')+'</div></div>';
   }
