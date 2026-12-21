@@ -1,9 +1,9 @@
 // Click Drum — cache exclusivo deste aplicativo.
-const CACHE = 'clickdrum-pwa-20261221-v24';
+const CACHE = 'clickdrum-pwa-20261221-v25';
 const PREFIX = 'clickdrum-pwa-';
 const SCOPE = new URL(self.registration.scope);
 const INDEX = new URL('index.html', SCOPE).href;
-const ASSETS = ['index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png']
+const ASSETS = ['index.html','privacidade.html','termos.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png']
   .map(path => new URL(path, SCOPE).href);
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

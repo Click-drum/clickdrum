@@ -187,6 +187,10 @@ button,select,input{touch-action:manipulation}
 .account-notice{flex:1 0 100%;min-width:0;color:#a32118!important;margin:0!important;overflow-wrap:anywhere}
 #qr a{display:block;outline-offset:5px;border-radius:4px}
 #pdfStatus:empty{display:none}
+.app-description{color:var(--mut);font-size:.84rem;line-height:1.45;margin:0 0 12px}
+.publish-privacy,.account-panel .account-privacy{color:var(--mut);font-size:.76rem;line-height:1.45;margin:8px 0 0}
+.app-footer{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;align-items:center;margin:11px 0 5px;padding:9px;font-size:.78rem;color:var(--mut)}
+.app-footer a,.publish-privacy a,.account-privacy a{color:var(--acct);text-decoration:underline;text-underline-offset:2px}
 .hide{display:none!important}
 </style>
 </head>
@@ -204,11 +208,13 @@ button,select,input{touch-action:manipulation}
         <div class="bar"><button type="button" id="cloudSwitch">Trocar conta</button><button type="button" id="cloudLogout">Esquecer conta</button></div>
         <div class="bar" style="margin-top:8px"><button type="button" id="cloudList">Gerenciar áudios</button></div>
         <div id="cloudFiles" class="hide"></div>
+        <p class="account-privacy"><a href="privacidade.html" target="_blank" rel="noopener">Como usamos os dados do Google</a></p>
       </div>
     </details>
   </div>
   <p class="s hide account-notice ed" id="accountNotice" role="status" aria-live="polite"></p>
 </div>
+<p class="app-description">Editor de partituras de bateria para professores e escolas. Crie exercícios, ouça os ritmos e prepare folhas em PDF com áudio por QR Code.</p>
 <p class="s" id="sub">Escolha o compasso, marque cada compasso como Ritmo ou Virada e clique na pauta para colocar notas (1 compasso por linha). Depois gere o QR Code para o aluno.</p>
 <div class="card ed" id="exercisePanel">
   <label class="ex-title"><b>Título do exercício (PDF)</b>
@@ -284,7 +290,15 @@ button,select,input{touch-action:manipulation}
   <div class="bar" style="margin-top:10px"><button class="p" id="pdf">📄 Gerar PDF com QR Code</button><button id="mk">Publicar MP3 / QR Code</button><button id="printReady" class="hide">Imprimir PDF pronto</button></div>
   <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0"></p>
   <div id="qr" class="hide"></div>
+  <p class="publish-privacy">Ao publicar, o MP3 é salvo no seu Google Drive e pode ser acessado por quem tiver o QR Code. <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>.</p>
 </div>
+<footer class="app-footer" aria-label="Informações do Click Drum">
+  <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>
+  <span aria-hidden="true">·</span>
+  <a href="termos.html" target="_blank" rel="noopener">Termos de serviço</a>
+  <span aria-hidden="true">·</span>
+  <a href="mailto:clicknucleodebateria@gmail.com">Suporte</a>
+</footer>
 </main>
 <div id="sheet"></div>
 <script>
