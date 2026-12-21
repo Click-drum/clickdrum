@@ -107,22 +107,25 @@ button,select,input{touch-action:manipulation}
   html,body{margin:0!important;padding:0!important;background:#fff!important}
   body.printing main,.line-actions{display:none!important}
   body.printing #sheet{display:block!important;width:100%;margin:0;padding:0}
-  /* Seis linhas por folha. Margem interna: elimina o cabeçalho/rodapé automático nos navegadores que respeitam @page. */
+  /* Até sete linhas por folha, com altura distribuída conforme a quantidade real. */
   .sh-page{width:100%;height:296mm;padding:9mm 10mm;box-sizing:border-box;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid}
   .sh-head,.sh-qrfooter,.sh-ft{flex:none}
-  .sh-head{padding:2mm 4mm;border-radius:3mm;gap:3mm}
+  .sh-head{padding:1.8mm 4mm;border-radius:3mm;gap:3mm}
   .sh-head h2{font-size:18px;line-height:1.15}
   .sh-head small{font-size:11px}
-  .sh-lines{flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:1mm;margin:1.5mm 0;break-inside:avoid;page-break-inside:avoid}
-  .sh-ex{min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:0.1mm;margin:0;padding:0.7mm 2mm;border-width:1px;border-radius:2mm;break-inside:avoid;page-break-inside:avoid}
+  .sh-lines{flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(var(--sheet-rows,7),minmax(0,1fr));gap:1mm;margin:1.5mm 0;break-inside:avoid;page-break-inside:avoid}
+  .sh-ex{min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:0.1mm;margin:0;padding:0.6mm 2mm;border-width:1px;border-radius:2mm;break-inside:avoid;page-break-inside:avoid}
   .sh-exh{gap:6px;margin:0;flex-wrap:nowrap;line-height:1.15}
   .sh-exh b{padding:1px 8px;font-size:11px}
   .sh-exh span{padding:1px 6px;font-size:10px}
   .sh-ex svg{display:block;width:100%!important;height:100%!important;min-width:0;min-height:0;max-height:none}
-  .sh-qrfooter{gap:4mm;padding:0.5mm 2mm;margin:0}
-  .sh-qrfooter strong{font-size:14px}
-  .sh-qrfooter p{font-size:11px}
-  .sh-ft{margin-top:1mm;font-size:10px;line-height:1.2}
+  .sh-qrfooter{gap:3mm;padding:1mm 2mm;margin:0;border:1px solid #c8e5ef;border-radius:2.5mm;background:#f2f9fc}
+  .sh-qrfooter .qimg{border-radius:1mm}
+  .sh-qrfooter .qr-help{flex:1;min-width:0;display:flex;align-items:center;gap:3mm;padding-left:3mm;border-left:1px solid #c8e5ef}
+  .sh-qrfooter .qr-illustration{display:block;width:13mm;height:13mm;flex:none;color:#08769b}
+  .sh-qrfooter strong{font-size:13px;color:#123645}
+  .sh-qrfooter p{margin:1px 0 0;font-size:10.5px;line-height:1.3}
+  .sh-ft{margin-top:0.7mm;font-size:9px;line-height:1.2}
 
 }
 .hide{display:none!important}
@@ -226,7 +229,7 @@ button,select,input{touch-action:manipulation}
   <label style="margin-top:10px;display:block">Endereço publicado do Click Drum (HTTPS)
     <input id="base" type="url" placeholder="https://usuario.github.io/click-drum/" style="width:100%;margin-top:4px" autocomplete="url"></label>
   <div class="bar" style="margin-top:10px"><button class="p" id="pdf">📄 Gerar PDF com QR Code</button><button id="mk">Gerar QR Code</button></div>
-  <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0">A4 vertical, até seis compassos por página, um por linha, com QR Code no rodapé. Se o navegador exibir data, hora ou endereço, desative Cabeçalhos e rodapés nas opções de impressão.</p>
+  <p class="s" id="pdfStatus" role="status" aria-live="polite" style="margin:8px 0 0">A4 vertical, até sete compassos por página, um por linha, com QR Code no rodapé. Se o navegador exibir data, hora ou endereço, desative Cabeçalhos e rodapés nas opções de impressão.</p>
   <div id="qr" class="hide"></div>
   <input id="link" readonly class="hide" aria-label="Link da aula">
   <p class="s" id="qrhelp" style="margin-top:8px"></p>
@@ -2237,14 +2240,21 @@ $('pdf').onclick=function(){
   }
   var ttl=esc($('pt').value.trim()||'Exercícios de bateria'),bpm=+$('bpm').value||80,ts=TS[S[0].t][0],
       logo=document.querySelector('header.brand svg').outerHTML,
-      perPage=6,pages=Math.ceil(S.length/perPage),h='';
+      perPage=7,pages=Math.ceil(S.length/perPage),h='';
   for(var pg=0;pg<pages;pg++){
-    h+='<div class="sh-page'+(share?'':' no-qr')+'"><div class="sh-head"><div><h2>'+ttl+'</h2><small>Compasso '+ts+' · ♩ = '+bpm+' BPM</small></div><div style="width:132px;flex:none">'+logo.replace(/width="\d+" height="\d+"/,'width="132" height="46"')+'</div></div><div class="sh-lines">';
+    var rowCount=Math.min(perPage,S.length-pg*perPage),layoutRows=Math.max(4,rowCount);
+    h+='<div class="sh-page'+(share?'':' no-qr')+'"><div class="sh-head"><div><h2>'+ttl+'</h2><small>Compasso '+ts+' · ♩ = '+bpm+' BPM</small></div><div style="width:132px;flex:none">'+logo.replace(/width="\d+" height="\d+"/,'width="132" height="46"')+'</div></div><div class="sh-lines" style="--sheet-rows:'+layoutRows+'">';
     for(var i=pg*perPage;i<Math.min(S.length,pg*perPage+perPage);i++){
       h+='<section class="sh-ex"><div class="sh-exh"><b>Exercício '+(i+1)+'</b><span>'+(S[i].k?'Virada':'Ritmo')+'</span><span>♩ = '+bpm+'</span></div>'+printStaff(i,i%perPage===0)+'</section>';
     }
     h+='</div>';
-    if(share)h+='<div class="sh-qrfooter"><div class="qimg" style="width:'+share.mm+'mm">'+share.svg+'</div><div><strong>Ouça e baixe o áudio desta aula</strong><p>Escaneie o QR Code com a câmera do celular.</p></div></div>';
+    if(share){
+      // QR pequeno nas aulas comuns, proporcional à densidade nas aulas maiores.
+      // A ilustração é independente do QR: nada se sobrepõe aos módulos ou à margem branca.
+      var qrmm=Math.max(24,Math.ceil((share.n+8)*0.30));
+      var phone='<svg class="qr-illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="25" height="42" rx="4"/><path d="M14 7h11M17 41h6M12 15v-4h4M23 11h4v4M12 25v4h4M27 25v4h-4M17 17l7 4-7 4z"/><path d="M36 15q7 6 0 12M40 10q11 11 0 22"/></svg>';
+      h+='<div class="sh-qrfooter"><div class="qimg" style="width:'+qrmm+'mm">'+share.svg+'</div><div class="qr-help">'+phone+'<div><strong>Ouça a aula no celular</strong><p>Aponte a câmera para o QR Code e baixe o áudio.</p></div></div></div>';
+    }
     h+='<div class="sh-ft">'+(S.some(hasHands)?'D = mão direita · E = mão esquerda · ':'')+'Click · Núcleo de Bateria'+(pages>1?' · '+(pg+1)+'/'+pages:'')+'</div></div>';
   }
   $('sheet').innerHTML=h;document.body.classList.add('printing');
