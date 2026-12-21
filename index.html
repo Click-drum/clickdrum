@@ -53,10 +53,17 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-w
 .line-hands input:focus{outline:2px solid #0FB5F2;outline-offset:1px}
 .line-hands button.line-apply-hands{color:#075a76;background:#eaf7fd;border-color:#a6d8ea;font-weight:600}
 .line-hands button:disabled{opacity:.4;cursor:not-allowed}
-.line-hands button.line-play{background:#0FB5F2;border-color:#0FB5F2;color:#04212d;font-weight:700}
-.line-hands button.line-play[aria-pressed="true"]{background:#fff0ed;border-color:#e6aaa2;color:#9a221b}
-.line-hands button.line-play:hover{background:#bceaff;border-color:#78cce9}
-.line-hands button.line-play[aria-pressed="true"]:hover{background:#fbe0dc}
+.line-audio button.line-play{background:#0FB5F2;border-color:#0FB5F2;color:#04212d;font-weight:700}
+.line-audio button.line-play[aria-pressed="true"]{background:#fff0ed;border-color:#e6aaa2;color:#9a221b}
+.line-audio button.line-play:hover{background:#bceaff;border-color:#78cce9}
+.line-audio button.line-play[aria-pressed="true"]:hover{background:#fbe0dc}
+.line-audio{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;width:100%;padding:4px 0 1px;border-top:1px solid #e0ebef}
+.line-audio label{display:flex;align-items:center;gap:5px;color:#5e7782;font-size:.77rem;font-weight:600;white-space:nowrap}
+.line-audio input[type=number]{min-height:30px;width:66px;padding:4px 6px;border:1px solid #cbdde5;border-radius:7px;background:#fff;color:#163644;box-sizing:border-box}
+.line-audio input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#0FB5F2}
+.line-audio input[type=range]{width:105px;background:none;border:0;padding:0;accent-color:#0FB5F2;cursor:pointer}
+.line-audio output{min-width:32px;text-align:right;font-size:.72rem;font-variant-numeric:tabular-nums;color:#5e7782}
+@media(max-width:650px){.line-audio input[type=number]{min-height:34px;font-size:16px}.line-audio input[type=range]{width:88px}.line-audio{gap:6px 9px}}
 .line-play-status{flex:1 0 100%;font-size:.73rem;color:#5e7782;margin:0}
 .line-play-status:empty{display:none}
 .line-hands-status{flex:1 0 100%;font-size:.73rem;color:#5e7782;margin:0}
@@ -92,7 +99,7 @@ button,select,input{touch-action:manipulation}
 .pal button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 .sc svg line,.sc svg path,.sc svg ellipse,.sc svg circle{pointer-events:none}
 .hit[data-r]{cursor:grab;touch-action:none}.hit[data-r]:hover{fill:rgba(15,181,242,.17)}.hit[data-r]:active{cursor:grabbing}
-.drag-target,.free-preview{pointer-events:none}
+.drag-target,.free-preview,.auto-rest,.auto-rest *{pointer-events:none}
 .hit.free-hit,.hit.free-hit:hover,.hit.count-hit:hover{fill:transparent;cursor:crosshair}
 .line-articulations button.line-refine{border-color:#a6d8ea;color:#075a76;background:#eaf7fd}
 .line-articulations button.line-refine:disabled{opacity:.45;cursor:not-allowed}
@@ -200,9 +207,11 @@ button,select,input{touch-action:manipulation}
 <div class="card">
   <div class="bar">
     <button class="p" id="play">▶ Tocar</button>
-    <label>BPM (pulso) <input type="number" id="bpm" min="30" max="260" value="80"></label>
-    <label><input type="checkbox" id="met"> Metrônomo</label>
-    <label>🔊 Volume do click <input type="range" id="cvol" min="0" max="100" value="70" style="width:120px;padding:0;border:0;background:none;accent-color:var(--acc)"></label>
+    <div id="globalAudioControls" class="bar hide">
+      <label>BPM (pulso) <input type="number" id="bpm" min="30" max="260" step="any" value="80"></label>
+      <label><input type="checkbox" id="met"> Metrônomo</label>
+      <label>🔊 Volume do click <input type="range" id="cvol" min="0" max="100" value="70" style="width:120px;padding:0;border:0;background:none;accent-color:var(--acc)"></label>
+    </div>
     <span class="ed bar"><button id="ex">Exemplo</button><button id="clr">Limpar notas</button></span>
   </div>
   <p class="s hide" id="playStatus" role="status" aria-live="polite" style="margin:8px 0 0"></p>
@@ -235,13 +244,6 @@ button,select,input{touch-action:manipulation}
 </div>
 
 <div class="card">
-  <p class="s ed" style="margin:0 0 8px">Escolha o instrumento e a articulação acima de cada pauta, depois toque na nota desejada. <b>Clique diretamente na posição desejada da pauta</b>, inclusive entre as contagens. O encaixe rítmico é automático. Arraste a cabeça da nota para movê-la. Toque em Ritmo ou Virada para alterar o tipo.</p>
-  <div class="ed" style="margin-bottom:9px">
-    <button type="button" id="hatTest" style="font-size:.85rem;padding:6px 10px" title="Ouça batidas normais e acentuadas alternadas">🔊 Testar dinâmica do chimbal</button>
-    <p class="s" style="font-size:.8rem;margin:5px 0 0">Clique na cabeça da nota para inserir ou apagar, em qualquer modo. Com Acento selecionado, toque no &gt; azul-claro acima de uma nota existente para acentuá-la; toque no &gt; preto para retirar o acento. Em notas simultâneas, selecione o instrumento que deseja acentuar.</p>
-  </div>
-  <div class="ed" style="margin-bottom:8px"><button id="fine">▦ Grade fina em todos os compassos (♬ 4 casinhas por tempo)</button></div>
-  <p class="s ed" style="margin:0 0 8px;font-size:.8rem">Mãos: D = direita, E = esquerda. Digite a sequência acima da linha (ignore pausas e bumbo; use - para pular uma nota) ou toque no ponto abaixo de uma nota para alternar D, E e vazio.</p>
   <div class="sc"><div id="stage"></div></div>
   <div id="handsLegend" class="leg hide"><span><b>D</b> = mão direita</span><span><b>E</b> = mão esquerda</span></div>
   <div class="leg"><span>Prato</span><span>Chimbal (○ = aberto)</span><span>Ride</span><span>Tom 1</span><span>Tom 2</span><span>Caixa</span><span>Surdo</span><span>Bumbo</span><span>(de cima para baixo)</span></div>
@@ -253,8 +255,8 @@ button,select,input{touch-action:manipulation}
     <summary style="cursor:pointer;font-weight:600">Configurar publicação no Google Drive</summary>
     <div style="margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:10px">
       <label class="ex-title"><b>ID do cliente OAuth (Google Cloud)</b><input id="driveClientId" type="text" placeholder="...apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
-      <div class="bar"><button type="button" id="cloudSave">Salvar conexão</button><button type="button" id="cloudLogin" class="p">Conectar Google Drive</button><button type="button" id="cloudLogout" class="hide">Desconectar</button></div>
-      <p class="s" style="margin:6px 0 0">Conecte sua conta Google de professor. O Click Drum acessa apenas os arquivos que cria. A autorização é temporária e pode precisar ser renovada ao publicar.</p>
+      <div class="bar"><button type="button" id="cloudSave">Salvar conexão</button><button type="button" id="cloudLogin" class="p">Conectar Google Drive</button><button type="button" id="cloudLogout" class="hide">Esquecer conta</button></div>
+      <p class="s" style="margin:6px 0 0">A conta de professor é lembrada neste navegador. Ao publicar, o Click Drum renova o acesso se necessário. O Google ainda pode pedir confirmação; nenhuma senha ou token é gravado.</p>
     </div>
   </details>
   <p class="s" id="cloudStatus" role="status" aria-live="polite" style="margin:6px 0 9px">Configure o Google Drive uma única vez neste navegador.</p>
@@ -1799,13 +1801,47 @@ function lineHands(i){
   return '<div class="line-hands"><label><span title="'+n+' posições de mãos na linha">Mãos (D/E) · '+n+' pos.</span><input type="text" data-hand-input="'+i+'" aria-label="Sequência de mãos da linha '+(i+1)+'" maxlength="180" placeholder="Ex.: DEDD EDEE" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(value)+'"></label>'+
     '<button type="button" class="line-apply-hands" data-hand-action="apply" data-hand-index="'+i+'"'+(!n?' disabled':'')+'>Aplicar</button>'+
     '<button type="button" data-hand-action="clear" data-hand-index="'+i+'"'+(!value&&!hasHands(m)?' disabled':'')+'>Limpar mãos</button>'+
-    linePlayButton(i)+
-    '<p class="line-hands-status'+(msg.warn?' warn':'')+'" role="status" aria-live="polite" data-hand-status="'+i+'">'+esc(msg.text||'')+'</p>'+
-    '<p class="line-play-status" role="status" aria-live="polite" data-line-play-status="'+i+'">'+esc(playStatusMeasure===m?playStatusText:'')+'</p></div>';
+    '<p class="line-hands-status'+(msg.warn?' warn':'')+'" role="status" aria-live="polite" data-hand-status="'+i+'">'+esc(msg.text||'')+'</p></div>';
 }
 function linePlayButton(i){
   var active=(playing||playStarting)&&playMeasure===S[i];
   return '<button type="button" class="line-play" data-line-play="'+i+'" aria-pressed="'+active+'" aria-label="'+(active?'Parar':'Tocar')+' linha '+(i+1)+'" title="Repetir somente esta partitura">'+(active?'■ Parar':'▶ Tocar linha')+'</button>';
+}
+// Os controles por linha são espelhos do mesmo áudio da aula (inclusive PDF e MP3).
+function lineAudio(i){
+  var m=S[i],n=i+1,bpm=$('bpm').value||'80',met=$('met').checked,vol=$('cvol').value||'0';
+  return '<div class="line-audio" data-line-audio="'+i+'" role="group" aria-label="Áudio da linha '+n+'">'+linePlayButton(i)+
+    '<label>BPM <input type="number" data-audio-setting="bpm" aria-label="BPM da aula, linha '+n+'" min="30" max="260" step="any" inputmode="decimal" value="'+esc(bpm)+'"></label>'+
+    '<label class="line-met"><input type="checkbox" data-audio-setting="met" aria-label="Metrônomo, linha '+n+'"'+(met?' checked':'')+'> Metrônomo</label>'+
+    '<label class="line-volume">Volume <input type="range" data-audio-setting="cvol" aria-label="Volume do metrônomo, linha '+n+'" min="0" max="100" value="'+esc(vol)+'"><output data-volume-value>'+esc(vol)+'%</output></label>'+
+    '<p class="line-play-status" role="status" aria-live="polite" data-line-play-status="'+i+'">'+esc(playStatusMeasure===m?playStatusText:'')+'</p></div>';
+}
+function syncLineAudio(except){
+  $('stage').querySelectorAll('[data-audio-setting]').forEach(function(el){
+    if(el===except)return;
+    var key=el.dataset.audioSetting;if(key==='met')el.checked=$('met').checked;else if(key==='bpm'||key==='cvol')el.value=$(key).value;
+  });
+  $('stage').querySelectorAll('[data-volume-value]').forEach(function(el){el.textContent=$('cvol').value+'%';});
+}
+function updateLineAudio(input,commit){
+  if(student||!input||!input.dataset||!input.dataset.audioSetting)return false;
+  var key=input.dataset.audioSetting;
+  if(key==='bpm'){
+    var v=Number(input.value);
+    if(!input.value.trim()||!Number.isFinite(v)||v<30||v>260){
+      if(!commit)return true;
+      v=input.value.trim()&&Number.isFinite(v)?Math.max(30,Math.min(260,v)):Number($('bpm').value)||80;
+      input.value=String(v);
+    }
+    $('bpm').value=String(v);autosave();
+  }else if(key==='met')$('met').checked=input.checked;
+  else if(key==='cvol'){
+    var vol=Math.max(0,Math.min(100,Number(input.value)||0));$('cvol').value=String(vol);
+    // Preserva o mesmo ganho e a amostra real do click, inclusive a prévia ao soltar.
+    if(commit){if($('cvol').onchange)$('cvol').onchange();}
+    else if($('cvol').oninput)$('cvol').oninput();
+  }else return false;
+  syncLineAudio(input);return true;
 }
 function setLineHandStatus(i,message,warn){
   var m=S[i];if(!m)return;
@@ -1874,14 +1910,96 @@ function refineLineGrid(index){
 }
 function bw(s){return Math.max(s*16,48)*scl}
 function mw(m){return m.subs.reduce(function(a,s){return a+bw(s)},0)}
-function tup(t,s){return TS[t][3]?(s==2||s==4):(s==3||s==6)}
+function tup(t,s){return TS[t][3]?(s===2||s===4||s===8):(s===3||s===6)}
 
-function rst(t,cx,d){var o='<g transform="translate('+cx+',0)" stroke="#222" fill="#222" stroke-linecap="round" stroke-linejoin="round">';
-  if(t==0)o+='<rect x="-6" y="50" width="12" height="5" stroke="none"/>';
-  else if(t==1)o+='<path d="M-2 49L3 56L-2 63L3 70" fill="none" stroke-width="2.4"/><path d="M3 70C-3 68-4 74 0 76" fill="none" stroke-width="2"/>'+(d?'<circle cx="8" cy="58" r="1.6"/>':'');
-  else{o+='<path d="M3 51L-3 71" stroke-width="1.6" fill="none"/><circle cx="-2" cy="55" r="2.2" stroke="none"/><path d="M-2 55C1 56 2 55 3 51" fill="none" stroke-width="1.6"/>';
-    if(t==3)o+='<circle cx="-4" cy="61" r="2.2" stroke="none"/><path d="M-4 61C-1 62 0 61 1 57" fill="none" stroke-width="1.6"/>';}
-  return o+'</g>';}
+// Pausas e durações são derivadas das posições, nunca gravadas como eventos de áudio.
+function splitDrumVoices(m){
+  var hand=false,foot=false,different=false;
+  for(var c=0;c<cells(m);c++){var h=handNote(m,c),f=!!m.rows[8][c];hand=hand||h;foot=foot||f;different=different||h!==f;}
+  return hand&&foot&&different;
+}
+function beatValue(t){return TS[t][3]?1.5:(TS[t][0].endsWith('/8')?.5:1);}
+function slotValue(t,sub){
+  var v=beatValue(t);
+  if(TS[t][3]&&(sub===2||sub===4||sub===8))v=1;
+  else if(!TS[t][3]&&(sub===3||sub===6))v*=1.5;
+  return v/sub;
+}
+function notationValue(v){
+  var base=v,dot=false,log=Math.log2(1/v);
+  if(Math.abs(log-Math.round(log))>1e-7){base=v/1.5;dot=true;}
+  return {level:Math.max(0,Math.round(Math.log2(1/base))),dot:dot};
+}
+// Cada intervalo entre ataques é coberto por figuras alinhadas às subdivisões.
+// O primeiro silêncio após 3 vira uma pausa no 3, antes da nota em 3-e.
+function planBeat(t,hn){
+  var n=hn.length,v=slotValue(t,n),out=[];
+  if(!hn.some(Boolean)){var full=notationValue(beatValue(t));return [{q:0,span:n,rest:true,level:full.level,dot:full.dot,full:true}];}
+  var allowed=[];
+  for(var span=n;span>=1;span--){
+    var d=span*v,lg=Math.log2(1/d),plain=Math.abs(lg-Math.round(lg))<1e-7;
+    var compoundDot=TS[t][3]&&(n===1||n===3||n===6)&&Math.abs(Math.log2(1/(d/1.5))-Math.round(Math.log2(1/(d/1.5))))<1e-7;
+    if(plain||compoundDot){
+      var nv=notationValue(d);allowed.push({span:span,level:nv.level,dot:nv.dot});
+    }
+  }
+  for(var q=0;q<n;){
+    var note=!!hn[q],end=q+1;while(end<n&&!hn[end])end++;
+    var r=allowed.find(function(a){return a.span<=end-q&&q%a.span===0;})||{span:1,level:notationValue(v).level,dot:notationValue(v).dot};
+    out.push({q:q,span:r.span,rest:!note,level:r.level,dot:r.dot});q+=r.span;
+  }
+  return out;
+}
+function rst(t,cx,d,dy,whole){var names=['semínima','colcheia','semicolcheia','fusa','semifusa'];
+  var label=whole?'Pausa de compasso':'Pausa de '+(names[t]||'figura curta')+(d?' pontuada':'');
+  var o='<g class="auto-rest" data-rest-level="'+t+'" transform="translate('+cx+','+(dy||0)+')" stroke="#222" fill="#222" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><title>'+label+'</title>';
+  if(whole)o+='<rect x="-6" y="50" width="12" height="5" stroke="none"/>';
+  else if(t===0)o+='<path d="M-2 49L3 56L-2 63L3 70" fill="none" stroke-width="2.4"/><path d="M3 70C-3 68-4 74 0 76" fill="none" stroke-width="2"/>';
+  else{
+    var len=20+(Math.max(0,t-1))*4,top=51-Math.max(0,t-1)*4;
+    o+='<path d="M3 '+top+'L-3 '+(top+len)+'" stroke-width="1.6" fill="none"/>';
+    for(var j=0;j<t;j++){var x=-2-j*1.2,y=top+4+j*5;
+      o+='<circle cx="'+x+'" cy="'+y+'" r="2.2" stroke="none"/><path d="M'+x+' '+y+'Q'+(x+4)+' '+(y+2)+' '+(x+5)+' '+(y-4)+'" fill="none" stroke-width="1.6"/>';
+    }
+  }
+  if(d)o+='<circle cx="9" cy="58" r="1.6"/>';
+  return o+'</g>';
+}
+// Hastes e barras ficam independentes quando o bumbo tem ritmo próprio.
+function rhythmVoice(t,hn,cols,x,cw,down,split){
+  var plan=planBeat(t,hn),g='',group=[],dir=down?-1:1;
+  var restShift=split?(down?22:-13):0;
+  function beams(){
+    if(!group.length)return;
+    var top=down?94:Math.min.apply(null,group.map(function(o){return o.ymin-26;}));
+    group.forEach(function(o){o.sx=o.cx+(down?-5:5);
+      g+='<line class="voice-stem" x1="'+o.sx+'" x2="'+o.sx+'" y1="'+(down?o.ymin:o.ymax)+'" y2="'+top+'" stroke="#222" stroke-width="1.3"/>';
+      if(o.dot)g+='<circle cx="'+(o.cx+9)+'" cy="'+(o.ymax-2)+'" r="1.5" fill="#222"/>';
+    });
+    var mx=Math.max.apply(null,group.map(function(o){return o.level;}));
+    for(var lv=1;lv<=mx;lv++){
+      var yy=top+(lv-1)*5*dir,bwid=lv===1?3.5:3;
+      if(group.length===1){var o=group[0];g+='<path d="M'+o.sx+' '+yy+' q9 '+(5*dir)+' 3 '+(13*dir)+'" stroke="#222" stroke-width="2.2" fill="none"/>';continue;}
+      group.forEach(function(o,i){if(o.level<lv)return;var nx=group[i+1],pv=group[i-1],cn=nx&&nx.level>=lv,cp=pv&&pv.level>=lv;
+        if(cn)g+='<line x1="'+o.sx+'" x2="'+nx.sx+'" y1="'+yy+'" y2="'+yy+'" stroke="#222" stroke-width="'+bwid+'"/>';
+        else if(!cp)g+='<line x1="'+o.sx+'" x2="'+(o.sx+(nx?7:-7))+'" y1="'+yy+'" y2="'+yy+'" stroke="#222" stroke-width="'+bwid+'"/>';
+      });
+    }
+    group=[];
+  }
+  plan.forEach(function(e){
+    if(e.rest){beams();g+=rst(e.level,x+(e.q+.5)*cw,e.dot,restShift+(split&&down?Math.max(0,e.level-1)*4:0),false);return;}
+    var c=cols.find(function(o){return o.k===e.q;});if(!c)return;
+    var o=Object.assign({},c,e);
+    if(e.level===0){beams();group.push(o);beams();}else group.push(o);
+  });beams();
+  if(tup(t,hn.length)&&cols.length){
+    var yy=down?103:Math.min.apply(null,cols.map(function(o){return o.ymin-26;}))-5;
+    // Colchetes/numeração na voz superior ou junto à haste do bumbo.
+    g+='<text x="'+(x+hn.length*cw/2)+'" y="'+yy+'" text-anchor="middle" font-size="10" font-style="italic" font-weight="700" fill="#222" pointer-events="none">'+hn.length+'</text>';
+  }
+  return g;
+}
 function bar(x,t){var l=function(a,w){return '<line x1="'+a+'" x2="'+a+'" y1="40" y2="80" stroke="#222" stroke-width="'+w+'"/>'},d=function(a){return '<circle cx="'+a+'" cy="55" r="1.7" fill="#222"/><circle cx="'+a+'" cy="65" r="1.7" fill="#222"/>'};
   return t==0?l(x,1):t==1?l(x-5,1)+l(x,3.5):t==2?l(x-5,1)+l(x,3.5)+d(x-10):l(x,3.5)+l(x+5,1)+d(x+10);}
 // Seletor local de tipo: só o professor pode alterar. A partitura do aluno permanece sem controles.
@@ -1906,12 +2024,13 @@ function accentGuideTarget(m,c){
   return notes.length===1?notes[0]:-1;
 }
 function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
-  var hasAccent=false,hasGhost=false,showHands=false;
+  var hasAccent=false,hasGhost=false,showHands=false,hasSplit=false;
   for(z=i0;z<j0;z++){ex+=(S[z].rs?14:0)+(S[z].re?10:0);w+=mw(S[z]);
     if(hasHands(S[z])||(!student&&handTargets(S[z]).length))showHands=true;
+    if(splitDrumVoices(S[z]))hasSplit=true;
     S[z].rows.forEach(function(r){if(r.indexOf(2)!==-1)hasAccent=true;if(r.indexOf(3)!==-1)hasGhost=true;});}
   scl=Math.max(hasGhost?1:.8,(AV-X0-ex)/w);w=w*scl+ex-10;
-  var W=X0+w+10,pad=(!student||hasAccent)?40:22,H=135+pad-22+(showHands?16:0),labelY=(!student||hasAccent)?-28:-12,g='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><g transform="translate(0,'+pad+')">';
+  var W=X0+w+10,pad=(!student||hasAccent)?40:22,H=135+pad-22+(showHands?16:0)+(hasSplit?10:0),countY=hasSplit?114:104,labelY=(!student||hasAccent)?-28:-12,g='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><g transform="translate(0,'+pad+')">';
   [40,50,60,70,80].forEach(function(y){g+='<line x1="8" x2="'+(X0+w)+'" y1="'+y+'" y2="'+y+'" stroke="#222"/>'});
   g+='<rect x="14" y="40" width="3" height="40" fill="#222"/><rect x="20" y="40" width="3" height="40" fill="#222"/><rect class="ph" x="0" y="12" width="16" height="76" fill="#0FB5F2" opacity="0"/>';
   if(!student)g+='<rect class="drag-target" x="0" y="12" width="16" height="95" rx="3" fill="#0FB5F2" opacity="0"/>';
@@ -1920,18 +2039,18 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
   for(var mi=i0;mi<j0;mi++){
     var m=S[mi],info={sy:sy,cells:[],beats:[]},ci=0;
     if(m.rs){g+=bar(x,3);x+=14;}
-    var me=m.rows.every(function(a){return a.every(function(v){return !v})});
+    var me=m.rows.every(function(a){return a.every(function(v){return !v})}),split=splitDrumVoices(m);
     g+=kindControl(m,mi,x+3,labelY);
     for(var b=0;b<m.subs.length;b++){
-      var sub=m.subs[b],cw=bw(sub)/sub,cols=[],hn=[];info.beats.push({x:x,w:cw*sub,sub:sub,first:ci});
+      var sub=m.subs[b],cw=bw(sub)/sub,cols=[],hn=[],handsCols=[],feetCols=[],handsOn=[],feetOn=[];info.beats.push({x:x,w:cw*sub,sub:sub,first:ci});
       for(var q=0;q<sub;q++,ci++){
         var cx=x+q*cw+cw/2,ymin=999,ymax=-1,accented=false;info.cells.push({x:x+q*cw,w:cw});
-        g+='<text x="'+cx+'" y="104" text-anchor="middle" font-size="'+(q==0?12:(sub==8?8:10))+'" font-weight="'+(q==0?700:400)+'" fill="#666">'+(q==0?(b+1):CNT[sub][q])+'</text>';
-        if(!student)g+='<rect class="hit count-hit" data-m="'+mi+'" data-c="'+ci+'" x="'+(x+q*cw)+'" y="91" width="'+cw+'" height="17"><title>Inserir ou apagar na posição da contagem</title></rect>';
+        g+='<text x="'+cx+'" y="'+countY+'" text-anchor="middle" font-size="'+(q==0?12:(sub==8?8:10))+'" font-weight="'+(q==0?700:400)+'" fill="#666">'+(q==0?(b+1):CNT[sub][q])+'</text>';
+        if(!student)g+='<rect class="hit count-hit" data-m="'+mi+'" data-c="'+ci+'" x="'+(x+q*cw)+'" y="'+(countY-13)+'" width="'+cw+'" height="17"><title>Inserir ou apagar na posição da contagem</title></rect>';
         if(showHands&&handNote(m,ci)){
           var hv=m.hands&&m.hands[ci]||0,letter=handLabel(hv),edit=!student;
-          if(letter||edit)g+='<text class="hand-mark" x="'+cx+'" y="120" text-anchor="middle" font-size="14" fill="'+(letter?'#222':'#a6b1b7')+'">'+(letter||'·')+'</text>';
-          if(!student&&(edit||letter))g+='<rect class="hit hand-hit" data-hand="1" data-m="'+mi+'" data-c="'+ci+'" x="'+(x+q*cw)+'" y="108" width="'+cw+'" height="19" rx="2"><title>Alternar D, E e vazio</title></rect>';
+          if(letter||edit)g+='<text class="hand-mark" x="'+cx+'" y="'+(countY+16)+'" text-anchor="middle" font-size="14" fill="'+(letter?'#222':'#a6b1b7')+'">'+(letter||'·')+'</text>';
+          if(!student&&(edit||letter))g+='<rect class="hit hand-hit" data-hand="1" data-m="'+mi+'" data-c="'+ci+'" x="'+(x+q*cw)+'" y="'+(countY+4)+'" width="'+cw+'" height="19" rx="2"><title>Alternar D, E e vazio</title></rect>';
         }
         if(!student)g+='<rect class="hit free-hit" data-free="1" data-m="'+mi+'" data-c="'+ci+'" x="'+(x+q*cw)+'" y="7" width="'+cw+'" height="84"/>';
         for(var r=0;r<NR;r++){
@@ -1953,18 +2072,18 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
           }
         }
         if(ymax>=0)cols.push({k:q,sx:cx+5,cx:cx,ymin:ymin,ymax:ymax,accented:accented});hn[q]=ymax>=0;
+        var hy=[];for(var r2=0;r2<8;r2++)if(m.rows[r2][ci])hy.push(ys[r2]);
+        handsOn[q]=hy.length>0;feetOn[q]=!!m.rows[8][ci];
+        if(handsOn[q])handsCols.push({k:q,cx:cx,ymin:Math.min.apply(null,hy),ymax:Math.max.apply(null,hy)});
+        if(feetOn[q])feetCols.push({k:q,cx:cx,ymin:ys[8],ymax:ys[8]});
       }
+      if(me){if(b===0)g+=rst(0,x+mw(m)/2,false,0,true);}
+      else if(split){
+        g+=rhythmVoice(m.t,handsOn,handsCols,x,cw,false,true);
+        g+=rhythmVoice(m.t,feetOn,feetCols,x,cw,true,true);
+      }else g+=rhythmVoice(m.t,hn,cols,x,cw,false,false);
       if(cols.length){
-        var top=Math.min.apply(null,cols.map(function(o){return o.ymin-26})),L=BL[sub];
-        cols.forEach(function(o){g+='<line x1="'+o.sx+'" x2="'+o.sx+'" y1="'+o.ymax+'" y2="'+top+'" stroke="#222" stroke-width="1.3"/>'});
-        var f=cols[0],l=cols[cols.length-1],mx=0;
-        cols.forEach(function(o,i){var nk=cols[i+1]?cols[i+1].k:sub,dd=(nk-o.k)/sub*(sub%3==0?1.5:1);o.lv=dd>=1?0:Math.max(1,Math.ceil(Math.log(1/dd)/Math.LN2-1e-9));mx=Math.max(mx,o.lv)});
-        for(var lv=1;lv<=mx;lv++){var yy=top+(lv-1)*5,bwid=lv==1?3.5:3;
-          cols.forEach(function(o,i){var nx=cols[i+1],pv=cols[i-1];if(o.lv<lv)return;
-            var cn=nx&&nx.lv>=lv,cp=pv&&pv.lv>=lv;
-            if(cn)g+='<line x1="'+o.sx+'" x2="'+nx.sx+'" y1="'+yy+'" y2="'+yy+'" stroke="#222" stroke-width="'+bwid+'"/>';
-            else if(!cp){var left=!nx&&pv;g+='<line x1="'+o.sx+'" x2="'+(o.sx+(left?-7:7))+'" y1="'+yy+'" y2="'+yy+'" stroke="#222" stroke-width="'+bwid+'"/>';}});}
-        if(tup(m.t,sub))g+='<text x="'+((f.sx+l.sx)/2)+'" y="'+(top-5)+'" text-anchor="middle" font-size="11" font-style="italic" font-weight="700" fill="#222">'+sub+'</text>';
+        var top=Math.min.apply(null,cols.map(function(o){return o.ymin-26;}));
         // Acento acima da haste/ligadura, acima também do número de quiáltera.
         cols.forEach(function(o){
           var acell=ci-sub+o.k,target=(!student&&art===2&&!o.accented)?accentGuideTarget(m,acell):-1;
@@ -1974,9 +2093,6 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
           if(!student){var aw=Math.min(cw,20);
             g+='<rect class="hit '+(guide?'accent-add-hit':'accent-hit')+'" '+(guide?'data-add-accent="'+target+'"':'data-accent="1"')+' data-m="'+mi+'" data-c="'+acell+'" x="'+(ax-aw/2)+'" y="'+(ay-7)+'" width="'+aw+'" height="14" rx="2"><title>'+(guide?'Acentuar '+INS[target][0]+', mantendo a nota':'Retirar acentuação, mantendo a nota')+'</title></rect>';}});
       }
-      if(me){if(b==0)g+=rst(0,x+mw(m)/2,0);}
-      else if(!cols.length)g+=rst(1,x+bw(sub)/2,TS[m.t][3]);
-      else for(var q2=0;q2<cols[0].k;q2++)g+=rst(sub>3?3:2,x+q2*cw+cw/2,0);
       x+=bw(sub);
     }
     if(m.re)x+=10;g+=bar(x,m.re?2:(mi==S.length-1?1:0));
@@ -1994,7 +2110,7 @@ function lineToolbar(i){
   var arts=[[1,'Normal'],[2,'&gt; Acento'],[3,'( ♪ ) Fantasma']].map(function(a){var on=a[0]===art;return '<button type="button" data-line-art="'+a[0]+'" data-tool-index="'+i+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+a[1]+'</button>';}).join('');
   var canRefine=S[i].subs.some(function(v){return nextFineSub(v)!==v;});
   var grid='<button type="button" class="line-refine" data-line-refine="'+i+'" title="Mais posições para contratempos e subdivisões, sem alterar as notas existentes"'+(canRefine?'':' disabled')+'>'+(canRefine?'Refinar grade':'Grade máxima')+'</button>';
-  return '<div class="line-toolbar"><div class="line-instruments" role="group" aria-label="Instrumentos da linha '+n+'">'+instruments+'</div><div class="line-articulations" role="group" aria-label="Articulação da linha '+n+'"><span class="art-label">Articulação</span>'+arts+grid+'</div>'+lineHands(i)+'</div>';
+  return '<div class="line-toolbar"><div class="line-instruments" role="group" aria-label="Instrumentos da linha '+n+'">'+instruments+'</div><div class="line-articulations" role="group" aria-label="Articulação da linha '+n+'"><span class="art-label">Articulação</span>'+arts+grid+'</div>'+lineHands(i)+lineAudio(i)+'</div>';
 }
 function syncLineTools(){
   $('stage').querySelectorAll('button[data-line-tool],button[data-line-art]').forEach(function(b){
@@ -2187,12 +2303,14 @@ function handleKindControl(target){
   return false;
 }
 $('stage').addEventListener('input',function(e){
+  if(updateLineAudio(e.target,false))return;
   if(student||e.target.dataset.handInput===undefined)return;
   var i=+e.target.dataset.handInput,m=S[i];if(!m)return;
   handDrafts.set(m,e.target.value);setLineHandStatus(i,'',false);
   var clear=$('stage').querySelector('[data-hand-action="clear"][data-hand-index="'+i+'"]');
   if(clear)clear.disabled=!e.target.value&&!hasHands(m);
 });
+$('stage').addEventListener('change',function(e){updateLineAudio(e.target,true);});
 $('stage').addEventListener('keydown',function(e){
   if(student)return;
   if(e.key==='Enter'&&e.target.dataset.handInput!==undefined){e.preventDefault();editLineHands(+e.target.dataset.handInput,'apply',e.target.value);return;}
@@ -2205,6 +2323,7 @@ $('stage').addEventListener('click',function(e){
   if(refine){refineLineGrid(+refine.dataset.lineRefine);return;}
   var linePlay=e.target.closest&&e.target.closest('button[data-line-play]');
   if(linePlay){toggleLine(+linePlay.dataset.linePlay);return;}
+  if(e.target.closest&&e.target.closest('[data-line-audio]'))return;
   var handAction=e.target.closest&&e.target.closest('button[data-hand-action]');
   if(handAction){editLineHands(+handAction.dataset.handIndex,handAction.dataset.handAction);return;}
   var pick=e.target.closest&&e.target.closest('button[data-line-tool],button[data-line-art]');
@@ -2510,7 +2629,6 @@ function printPrepared(){
 $('printReady').onclick=printPrepared;
 $('pdf').onclick=function(){return publishAction(true);};
 window.addEventListener('afterprint',function(){document.body.classList.remove('printing');$('sheet').innerHTML='';});
-$('fine').onclick=function(){S.forEach(function(m){m.subs.forEach(function(s,i){var t=TS[m.t][2];if(s<t)setSub(m,i,t)})});refresh();};
 $('ff').onclick=function(){var m=S[sel],b=+$('fb').value,r=+$('fi').value,st=0,i;for(i=0;i<b;i++)st+=m.subs[i];
   for(i=0;i<m.subs[b];i++){if(r<0)m.rows.forEach(function(a){a[st+i]=0});else{m.rows[r][st+i]=art;if(r==1)m.rows[2][st+i]=0;if(r==2)m.rows[1][st+i]=0;}}render();};
 
@@ -2623,19 +2741,6 @@ function click(c,t,acc){var out=cgain(c),sm=acc?CK.a:CK.n;
 $('cvol').oninput=function(){ac();cgain(ctx);setVol();};
 $('cvol').onchange=function(){if(playing)return;var c=ac();click(c,c.currentTime+.02,false);};
 function hit(r,note){sound(r,ac().currentTime+.01,note);}
-$('hatTest').onclick=function(){
-  if(playing||playStarting)toggle();
-  var button=this,c=ac(),tries=0;button.disabled=true;button.textContent='Normal  →  Acento  →  Normal  →  Acento';
-  function compare(){
-    // Oferece tempo para as amostras reais terminarem de decodificar.
-    if(!DB[1]&&tries++<20){setTimeout(compare,60);return;}
-    var t=c.currentTime+.15;
-    [1,2,1,2].forEach(function(n,i){sound(1,t+i*.42,n);});
-    setTimeout(function(){button.textContent='🔊 Testar dinâmica do chimbal';button.disabled=false;},1850);
-  }
-  compare();
-};
-
 
 function flat(onlyIndex){var f=[],pos=0;S.forEach(function(m,mi){if(onlyIndex!==undefined&&mi!==onlyIndex)return;var ci=0;m.subs.forEach(function(sub,b){
   for(var q=0;q<sub;q++,ci++){var rr=[],vv=[];for(var r=0;r<NR;r++)if(m.rows[r][ci]){rr.push(r);vv.push(m.rows[r][ci]);}f.push({mi:mi,ci:ci,pos:pos+q/sub,rr:rr,vv:vv,bs:q==0,ac:b==0&&q==0});}pos+=1;});});f.T=pos;return f;}
@@ -2927,7 +3032,7 @@ $('mk').onclick=function(){return publishAction(false);};
 
 // ---- Publicação de MP3 no Google Drive (OAuth: acesso restrito aos arquivos criados pelo app).
 var DRIVE_KEY='clickdrum.drive.v1',DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
-var driveConfig=null,driveToken=null,driveAccount='',driveExpires=0,driveLibraryPromise=null,driveConnectAttempt=0,cloudBusy=false,preparedPdfSignature='';
+var driveConfig=null,driveToken=null,driveAccount='',driveHint='',driveExpires=0,driveLibraryPromise=null,driveConnectAttempt=0,cloudBusy=false,preparedPdfSignature='';
 function cloudStatus(t,warn){var el=$('cloudStatus');el.textContent=t;el.classList.toggle('warn',!!warn);}
 function driveHasToken(){return !!driveToken&&Date.now()<driveExpires-60000;}
 function cloudLock(on){
@@ -2940,16 +3045,17 @@ function safeDriveClientId(value){
   return value;
 }
 function persistCloud(){
-  // O ID OAuth é público. A autorização fica somente em memória: nenhuma senha ou token gravado.
-  try{localStorage.setItem(DRIVE_KEY,JSON.stringify({clientId:driveConfig}));return true;}
+  // Guardar apenas o ID público e o e-mail confirmado da conta; nunca senhas ou tokens.
+  try{localStorage.setItem(DRIVE_KEY,JSON.stringify({clientId:driveConfig,accountHint:driveHint}));return true;}
   catch(e){return false;}
 }
 function showDriveAccount(){
   var connected=driveHasToken();
-  $('cloudLogout').classList.toggle('hide',!driveToken);
-  $('cloudLogin').textContent=connected?'Renovar conexão':'Conectar Google Drive';
+  $('cloudLogout').classList.toggle('hide',!driveToken&&!driveHint);
+  $('cloudLogin').textContent=(connected||driveHint)?'Trocar conta Google':'Conectar Google Drive';
   if(connected)cloudStatus('Google Drive conectado'+(driveAccount?': '+driveAccount:'')+'.',false);
-  else cloudStatus(driveConfig?'Conexão salva. Clique em Conectar Google Drive antes de publicar.':'Configure o Google Drive uma única vez neste navegador.',false);
+  else if(driveHint)cloudStatus('Conta lembrada: '+driveHint+'. O acesso será renovado ao publicar, se necessário.',false);
+  else cloudStatus(driveConfig?'Conexão salva. Basta clicar em Gerar PDF ou Publicar MP3 para autorizar.':'Configure o Google Drive uma única vez neste navegador.',false);
 }
 function googleLibrary(){
   if(window.google&&window.google.accounts&&window.google.accounts.oauth2)return Promise.resolve();
@@ -2964,25 +3070,29 @@ function googleLibrary(){
   return driveLibraryPromise;
 }
 function restoreCloud(){
-  var previous=driveConfig;driveConfig=null;
-  try{var data=JSON.parse(localStorage.getItem(DRIVE_KEY)||'null');if(data){if(data.clientId)driveConfig=safeDriveClientId(data.clientId);}}catch(e){}
-  if(previous!==driveConfig)resetDriveToken();
+  var previous=driveConfig,previousHint=driveHint;driveConfig=null;driveHint='';
+  try{var data=JSON.parse(localStorage.getItem(DRIVE_KEY)||'null');if(data&&data.clientId){
+    driveConfig=safeDriveClientId(data.clientId);
+    driveHint=safeAccountHint(data.accountHint);
+  }}catch(e){}
+  if(previous!==driveConfig||(previousHint&&driveHint!==previousHint))resetDriveToken();
   if(driveConfig){$('driveClientId').value=driveConfig;googleLibrary().catch(function(){});}
-  $('cloudSettings').open=!driveConfig||!driveHasToken();showDriveAccount();
+  $('cloudSettings').open=!driveConfig;showDriveAccount();
 }
 function requireDriveConfig(){
   if(!driveConfig)throw Error('Configure e salve o ID OAuth do Google Cloud primeiro.');
   if(safeDriveClientId($('driveClientId').value)!==driveConfig)throw Error('Clique em Salvar conexão antes de continuar.');
   return driveConfig;
 }
+function safeAccountHint(value){var v=String(value||'').trim();return v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?v:'';}
 function resetDriveToken(){driveToken=null;driveExpires=0;driveAccount='';}
 function requireDriveToken(){
   requireDriveConfig();
-  if(!driveHasToken()){resetDriveToken();showDriveAccount();$('cloudSettings').open=true;throw Error('Conecte ou renove o acesso ao Google Drive para publicar.');}
+  if(!driveHasToken()){resetDriveToken();showDriveAccount();throw Error('A autorização Google expirou. Clique novamente na ação para renovar.');}
   return driveToken;
 }
 function driveError(response,data){
-  var msg=response.status===401?'A autorização Google expirou. Conecte novamente.':response.status===403?'Acesso negado pelo Google. Confira o usuário de teste, a API Drive e a permissão de compartilhamento.':response.status===404?'Arquivo ou pasta não encontrado no Google Drive.':response.status===429?'O Google está limitando as solicitações. Aguarde um pouco e tente novamente.':'Google Drive retornou erro '+response.status+'.';
+  var msg=response.status===401?'A autorização Google expirou. Clique novamente na ação para renovar.':response.status===403?'Acesso negado pelo Google. Confira o usuário de teste, a API Drive e a permissão de compartilhamento.':response.status===404?'Arquivo ou pasta não encontrado no Google Drive.':response.status===429?'O Google está limitando as solicitações. Aguarde um pouco e tente novamente.':'Google Drive retornou erro '+response.status+'.';
   var reason=data&&data.error&&data.error.errors&&data.error.errors[0]&&data.error.errors[0].reason;
   if(reason==='storageQuotaExceeded')msg='O espaço de armazenamento do Google Drive acabou.';
   else if(reason==='domainPolicy'||reason==='sharingOutsideDomainNotAllowed')msg='Esta conta Google bloqueia o compartilhamento público de arquivos.';
@@ -2997,60 +3107,78 @@ async function driveRequest(path,method,body,contentType,upload){
   try{res=await fetch(base+path,{method:method||'GET',headers:headers,body:body===undefined?undefined:contentType?body:JSON.stringify(body),cache:'no-store'});}
   catch(e){throw Error('Não foi possível conectar ao Google Drive. Confira a internet.');}
   var data=null;if(res.status!==204)try{data=await res.json();}catch(e){}
-  if(!res.ok){if(res.status===401){resetDriveToken();showDriveAccount();$('cloudSettings').open=true;}throw driveError(res,data);}
+  if(!res.ok){if(res.status===401){resetDriveToken();showDriveAccount();}throw driveError(res,data);}
   return data;
 }
 $('cloudSave').onclick=function(){
   if(cloudBusy)return;
   try{
     var id=safeDriveClientId($('driveClientId').value);
-    if(id!==driveConfig){resetDriveToken();$('cloudFiles').classList.add('hide');}
+    if(id!==driveConfig){resetDriveToken();driveHint='';$('cloudFiles').classList.add('hide');}
     driveConfig=id;$('driveClientId').value=id;
     var saved=persistCloud();showDriveAccount();
     if(!saved)cloudStatus('Conexão pronta, mas o navegador não permitiu armazenar o ID OAuth.',true);
     googleLibrary().catch(function(e){cloudStatus(e.message,true);});
   }catch(e){cloudStatus(e.message,true);}
 };
-$('cloudLogin').onclick=function(){
-  if(cloudBusy)return;
+// Disparar a autorização no gesto real de publicar/listar, antes de qualquer espera.
+// A chave OAuth é pública. O token temporário continua exclusivamente em memória.
+function authorizeDrive(forceAccount){
   var clientId;try{
     clientId=requireDriveConfig();
     if(location.protocol==='file:'||location.origin!=='https://danielpolinario.github.io')throw Error('Abra o Click Drum no endereço publicado https://danielpolinario.github.io/clickdrum/ para autorizar a conta Google.');
-  }catch(e){cloudStatus(e.message,true);return;}
-  // O popup precisa ser aberto dentro do clique real, não após um await.
+  }catch(e){return Promise.reject(e);}
+  if(!forceAccount&&driveHasToken())return Promise.resolve();
   if(!window.google||!window.google.accounts||!window.google.accounts.oauth2){
-    cloudStatus('Carregando o login Google. Clique em Conectar novamente quando terminar.',false);
-    googleLibrary().then(function(){cloudStatus('Login Google pronto. Clique em Conectar Google Drive.',false);}).catch(function(e){cloudStatus(e.message,true);});
-    return;
+    googleLibrary().then(function(){cloudStatus('Login Google pronto. Clique novamente em Publicar ou Gerar PDF.',false);}).catch(function(e){cloudStatus(e.message,true);});
+    return Promise.reject(Error('Carregando o login Google. Aguarde um instante e clique novamente.'));
   }
-  var attempt=++driveConnectAttempt,timeout;
-  cloudLock(true);cloudStatus('Aguardando autorização na janela do Google…',false);
-  function finish(message,warn){
-    if(attempt!==driveConnectAttempt)return;
-    driveConnectAttempt++;clearTimeout(timeout);cloudLock(false);showDriveAccount();if(message)cloudStatus(message,warn);
-  }
-  timeout=setTimeout(function(){finish('A autorização não foi concluída. Clique em Conectar para tentar novamente.',true);},180000);
-  try{
-    var client=window.google.accounts.oauth2.initTokenClient({
-      client_id:clientId,scope:DRIVE_SCOPE,
-      callback:async function(resp){
-        if(attempt!==driveConnectAttempt)return;
-        if(!resp||resp.error||!resp.access_token){finish('A autorização do Google não foi concedida. Verifique a conta de professor e tente novamente.',true);return;}
-        if(window.google.accounts.oauth2.hasGrantedAllScopes&&!window.google.accounts.oauth2.hasGrantedAllScopes(resp,DRIVE_SCOPE)){finish('Autorize o acesso aos arquivos criados pelo Click Drum.',true);return;}
-        driveToken=resp.access_token;driveExpires=Date.now()+(Number(resp.expires_in)||3600)*1000;driveAccount='';
-        try{var info=await driveRequest('/about?fields='+encodeURIComponent('user(displayName,emailAddress)'),'GET');driveAccount=info&&info.user&&(info.user.emailAddress||info.user.displayName)||'';}
-        catch(e){resetDriveToken();finish(e.message,true);return;}
-        if(attempt!==driveConnectAttempt)return;
-        $('cloudFiles').classList.add('hide');$('cloudSettings').open=false;finish();
-      },
-      error_callback:function(){finish('A janela de autorização foi fechada ou bloqueada. Permita popups e tente novamente.',true);}
-    });
-    client.requestAccessToken({prompt:'select_account'});
-  }catch(e){finish('Não foi possível iniciar a autorização. Confira o ID OAuth e a origem do aplicativo.',true);}
+  // Troca explícita pede seleção de conta; renovação sugere a conta já confirmada.
+  var hint=forceAccount?'':driveHint,attempt=++driveConnectAttempt;
+  cloudStatus('Renovando o acesso ao Google Drive…',false);
+  return new Promise(function(resolve,reject){
+    var timeout=setTimeout(function(){finish(Error('A autorização não foi concluída. Clique novamente para tentar.'));},180000);
+    function finish(error){
+      if(attempt!==driveConnectAttempt)return;
+      driveConnectAttempt++;clearTimeout(timeout);
+      if(error){resetDriveToken();showDriveAccount();reject(error);}
+      else{showDriveAccount();resolve();}
+    }
+    try{
+      var config={
+        client_id:clientId,scope:DRIVE_SCOPE,include_granted_scopes:false,
+        callback:async function(resp){
+          if(attempt!==driveConnectAttempt)return;
+          if(!resp||resp.error||!resp.access_token){finish(Error('O Google não concedeu o acesso. Tente novamente; se precisar, use Trocar conta Google.'));return;}
+          if(window.google.accounts.oauth2.hasGrantedAllScopes&&!window.google.accounts.oauth2.hasGrantedAllScopes(resp,DRIVE_SCOPE)){finish(Error('Autorize o acesso aos arquivos criados pelo Click Drum.'));return;}
+          driveToken=resp.access_token;driveExpires=Date.now()+(Number(resp.expires_in)||3600)*1000;driveAccount='';
+          try{
+            var info=await driveRequest('/about?fields='+encodeURIComponent('user(displayName,emailAddress)'),'GET');
+            if(attempt!==driveConnectAttempt)return;
+            var verified=safeAccountHint(info&&info.user&&info.user.emailAddress);
+            if(!verified)throw Error('Não foi possível confirmar a conta Google. Tente conectar novamente.');
+            if(hint&&verified.toLowerCase()!==hint.toLowerCase())throw Error('A conta retornada é diferente da conta lembrada. Use Trocar conta Google para mudar de conta.');
+            driveAccount=verified;driveHint=verified;persistCloud();
+            $('cloudFiles').classList.add('hide');$('cloudSettings').open=false;finish();
+          }catch(e){finish(e);}
+        },
+        error_callback:function(){finish(Error('A janela do Google foi fechada ou bloqueada. Permita popups e tente novamente.'));}
+      };
+      if(hint)config.login_hint=hint;
+      var client=window.google.accounts.oauth2.initTokenClient(config);
+      client.requestAccessToken({prompt:forceAccount?'select_account':''});
+    }catch(e){finish(Error('Não foi possível iniciar a autorização. Confira o ID OAuth e a origem do aplicativo.'));}
+  });
+}
+$('cloudLogin').onclick=async function(){
+  if(cloudBusy)return;cloudLock(true);
+  try{await authorizeDrive(true);}
+  catch(e){cloudStatus(e.message,true);}
+  finally{cloudLock(false);}
 };
 $('cloudLogout').onclick=function(){
   if(cloudBusy)return;
-  resetDriveToken();driveConnectAttempt++;showDriveAccount();$('cloudSettings').open=true;$('cloudFiles').classList.add('hide');
+  resetDriveToken();driveHint='';persistCloud();driveConnectAttempt++;showDriveAccount();$('cloudSettings').open=true;$('cloudFiles').classList.add('hide');
 };
 function lessonPublishSignature(){
   return JSON.stringify({version:'mp3-128-v1',title:$('pt').value.trim(),score:enc(),bpm:+$('bpm').value||80,loops:1,metro:$('met').checked,click:+$('cvol').value||0});
@@ -3182,13 +3310,15 @@ async function publishAction(print){
   saveCurrent(true);if(playing||playStarting)stopPlayback();
   cloudLock(true);status.classList.remove('warn');
   try{
+    if(!driveHasToken())status.textContent='Renovando o acesso ao Google Drive…';
+    await authorizeDrive(false);
     var url=await publishMp3(sig,events,function(msg){status.textContent=msg;});
     if(sig!==lessonPublishSignature())throw Error('A partitura foi modificada durante a publicação. Gere novamente para sincronizar o PDF e o áudio.');
     share=qrVector(url);share.url=url;qrShow(share);
     status.textContent='MP3 publicado. QR Code pronto para download direto.';
   }catch(e){
     status.classList.add('warn');status.textContent=e.message||'Não foi possível publicar o MP3.';
-    if(!driveConfig||!driveHasToken())$('cloudSettings').open=true;
+    if(!driveConfig)$('cloudSettings').open=true;
     if(!print||sig!==lessonPublishSignature()||!confirm(status.textContent+'\n\nDeseja imprimir a folha SEM QR Code?'))return;
   }finally{cloudLock(false);}
   if(print){preparedPdf=buildPdf(share);preparedPdfSignature=sig;$('printReady').classList.remove('hide');printPrepared();}
@@ -3211,6 +3341,7 @@ async function refreshCloudFiles(){
       if(cloudBusy||!confirm('Excluir permanentemente '+a.textContent+'? Os QR Codes já impressos para este MP3 deixarão de funcionar.'))return;
       cloudLock(true);
       try{
+        await authorizeDrive(false);
         var current=await readDriveAudio(id);
         if(!current||current.trashed||!current.appProperties||current.appProperties.clickdrumAudio!=='v1'||!current.parents||current.parents.indexOf(folder)<0)throw Error('O arquivo não pertence à pasta de áudios do Click Drum.');
         await driveRequest('/files/'+id,'DELETE');qrHide();preparedPdf='';$('printReady').classList.add('hide');await refreshCloudFiles();cloudStatus('MP3 excluído permanentemente.',false);
@@ -3221,8 +3352,8 @@ async function refreshCloudFiles(){
 }
 $('cloudList').onclick=async function(){
   if(cloudBusy)return;cloudLock(true);
-  try{await refreshCloudFiles();}
-  catch(e){cloudStatus(e.message,true);$('cloudSettings').open=true;}
+  try{await authorizeDrive(false);await refreshCloudFiles();}
+  catch(e){cloudStatus(e.message,true);if(!driveConfig)$('cloudSettings').open=true;}
   finally{cloudLock(false);}
 };
 
@@ -3238,13 +3369,14 @@ window.addEventListener('orientationchange',resizeGrid,{passive:true});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',resizeGrid,{passive:true});
 function boot(){
   typeChoiceMeasure=null;clearWav();student=openShared(location.hash);
+  $('globalAudioControls').classList.toggle('hide',!student);
   if(student){document.querySelectorAll('.ed').forEach(function(e){e.classList.add('hide')});
     $('studentAudio').classList.remove('hide');$('studentLessonTitle').textContent=lessonTitle||'Exercício de bateria';
     var duration=flat().T*60/(+$('bpm').value||80);$('audioLoops').value=duration*2<=300?'2':'1';
     wavStatus('Ouça a aula ou baixe o arquivo WAV para estudar sem internet. O áudio usa o BPM e o metrônomo escolhidos acima.');
-    $('sub').textContent='Toque o botão, acompanhe a partitura e estude junto. Você pode mudar o BPM e ligar o metrônomo.';render();}
+    $('sub').classList.remove('hide');$('sub').textContent='Toque o botão, acompanhe a partitura e estude junto. Você pode mudar o BPM e ligar o metrônomo.';render();}
   else{document.querySelectorAll('.ed').forEach(function(e){e.classList.remove('hide')});$('studentAudio').classList.add('hide');
-    $('sub').textContent='Clique na pauta para colocar notas. Use os comandos junto de cada linha para adicionar, duplicar ou remover e depois gere o QR Code para o aluno.';
+    $('sub').textContent='';$('sub').classList.add('hide');
     restoreBase();restoreEditor();restoreCloud();}}
 window.addEventListener('hashchange',function(){if(playing||playStarting)toggle();boot();});
 preD();boot();
