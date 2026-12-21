@@ -39,6 +39,24 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-w
 .sc svg{display:block;max-width:none;touch-action:pan-x pan-y}.sc svg+svg{border-top:1px solid var(--line)}
 .score-row{display:grid;grid-template-columns:minmax(0,1fr) 126px;gap:6px;align-items:center;padding:2px 7px 2px 0;border-bottom:1px solid #d0dee6;background:#fff}
 .score-row:last-child{border-bottom:0}
+.line-toolbar{grid-column:1/-1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;padding:7px 6px 5px;background:#f6fafc;border-bottom:1px solid #e0ebef}
+.line-instruments,.line-articulations{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.line-toolbar button{min-height:30px;padding:5px 8px;border:1px solid #cbdde5;border-radius:7px;background:#fff;color:#294550;font-size:.75rem;line-height:1.15;white-space:nowrap;touch-action:manipulation}
+.line-toolbar button:hover{background:#e3f4fc;border-color:#8fcce4}
+.line-toolbar button.on{background:#0FB5F2;border-color:#0FB5F2;color:#04212d;font-weight:700}
+.line-articulations{padding-left:8px;border-left:1px solid #cbdde5}
+.line-articulations .art-label{color:#5e7782;font-size:.72rem;font-weight:600;margin-right:2px}
+.line-hands{display:flex;align-items:center;flex-wrap:wrap;gap:5px;width:100%;padding-top:2px}
+.line-hands label{display:flex;align-items:center;gap:5px;color:#5e7782;font-size:.76rem;font-weight:600;flex:1 1 235px;min-width:0;max-width:590px}
+.line-hands label span{white-space:nowrap}
+.line-hands input{width:100%;min-width:0;flex:1 1 120px;padding:6px 8px;min-height:30px;box-sizing:border-box;border:1px solid #cbdde5;border-radius:7px;font:inherit;font-family:monospace;letter-spacing:.06em;font-weight:400;color:#163644;background:#fff}
+.line-hands input:focus{outline:2px solid #0FB5F2;outline-offset:1px}
+.line-hands button.line-apply-hands{color:#075a76;background:#eaf7fd;border-color:#a6d8ea;font-weight:600}
+.line-hands button:disabled{opacity:.4;cursor:not-allowed}
+.line-hands-status{flex:1 0 100%;font-size:.73rem;color:#5e7782;margin:0}
+.line-hands-status:empty{display:none}
+.line-hands-status.warn{color:#a32118}
+
 .score-staff{min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .line-actions{display:flex;flex-direction:column;gap:5px;padding:5px 0 5px 7px;border-left:1px solid #d0dee6}
 .line-actions button{font-size:.76rem;font-weight:600;line-height:1.15;min-height:32px;padding:6px 5px;white-space:nowrap;border-radius:7px;background:#fff;color:#28444e;border:1px solid #c6d9e0;touch-action:manipulation}
@@ -50,6 +68,13 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-w
   .score-row{grid-template-columns:minmax(0,1fr);gap:1px;padding:0 0 5px}
   .line-actions{flex-direction:row;justify-content:flex-end;flex-wrap:wrap;border-left:0;padding:2px 7px}
   .line-actions button{min-height:34px;padding:6px 9px}
+  .line-toolbar{gap:4px;padding:5px 6px}
+  .line-toolbar button{min-height:34px;padding:6px 7px;font-size:.75rem}
+  .line-instruments,.line-articulations{width:100%}
+  .line-articulations{padding-left:0;border-left:0}
+  .line-hands label{max-width:none;flex-basis:100%}
+  .line-hands input{min-height:34px;font-size:16px}
+  .line-hands button{min-height:34px}
 }
 .hit{fill:transparent;cursor:pointer;pointer-events:all;touch-action:manipulation}.hit:hover{fill:rgba(15,181,242,.16)}
 button,select,input{touch-action:manipulation}
@@ -105,7 +130,7 @@ button,select,input{touch-action:manipulation}
   @page{size:A4 portrait;margin:0}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html,body{margin:0!important;padding:0!important;background:#fff!important}
-  body.printing main,.line-actions{display:none!important}
+  body.printing main,.line-actions,.line-toolbar{display:none!important}
   body.printing #sheet{display:block!important;width:100%;margin:0;padding:0}
   /* Até sete linhas por folha, com altura distribuída conforme a quantidade real. */
   .sh-page{width:100%;height:296mm;padding:9mm 10mm;box-sizing:border-box;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid}
@@ -197,28 +222,13 @@ button,select,input{touch-action:manipulation}
 </div>
 
 <div class="card">
-  <p class="s ed" style="margin:0 0 8px">Escolha o instrumento e a articulação, depois toque na pauta. <b>Arraste a nota</b> para mudar sua posição. Toque em Ritmo ou Virada na linha para alterar o tipo.</p>
-  <div class="pal ed" id="pal"></div>
+  <p class="s ed" style="margin:0 0 8px">Escolha o instrumento e a articulação acima de cada pauta, depois toque na nota desejada. <b>Arraste a nota</b> para mudar sua posição. Toque em Ritmo ou Virada na linha para alterar o tipo.</p>
   <div class="ed" style="margin-bottom:9px">
-    <div class="bar" style="gap:6px;align-items:center"><b style="font-size:.85rem;color:var(--mut)">Articulação</b><div class="pal" id="art" role="group" aria-label="Articulação da nota" style="margin:0">
-      <button type="button" data-a="1" class="on" aria-pressed="true">Normal</button>
-      <button type="button" data-a="2" aria-pressed="false" title="Nota acentuada">&gt; Acento</button>
-      <button type="button" data-a="3" aria-pressed="false" title="Nota fantasma">( ♪ ) Fantasma</button>
-    </div><button type="button" id="hatTest" style="font-size:.85rem;padding:6px 10px" title="Ouça batidas normais e acentuadas alternadas">🔊 Testar dinâmica do chimbal</button></div>
+    <button type="button" id="hatTest" style="font-size:.85rem;padding:6px 10px" title="Ouça batidas normais e acentuadas alternadas">🔊 Testar dinâmica do chimbal</button>
     <p class="s" style="font-size:.8rem;margin:5px 0 0">Clique na cabeça da nota para apagá-la. Para retirar apenas o acento, clique no símbolo &gt; acima da nota; ela volta a soar normalmente.</p>
   </div>
   <div class="ed" style="margin-bottom:8px"><button id="fine">▦ Grade fina em todos os compassos (♬ 4 casinhas por tempo)</button></div>
-  <details id="handsEditor" class="ed" style="margin:0 0 10px">
-    <summary style="cursor:pointer;font-weight:600;color:var(--acct);font-size:.95rem">Indicação das mãos (D/E)</summary>
-    <div style="margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:10px">
-      <label class="ex-title" for="handSequence"><b id="handLabel">Sequência de mãos do compasso</b>
-        <input id="handSequence" type="text" maxlength="180" placeholder="Ex.: DEDD EDEE" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;font-family:monospace;letter-spacing:.08em">
-      </label>
-      <div class="bar"><button type="button" class="p" id="applyHands">Aplicar sequência</button><button type="button" id="clearHands">Limpar mãos</button></div>
-      <p class="s" style="font-size:.8rem;margin:7px 0 0">D = direita, E = esquerda. Preencha na ordem das notas (ignore pausas e bumbo). Use - para pular uma nota. Clique abaixo de uma nota para alternar D, E e vazio.</p>
-      <p id="handsStatus" role="status" aria-live="polite" class="ex-storage" style="margin:5px 0 0"></p>
-    </div>
-  </details>
+  <p class="s ed" style="margin:0 0 8px;font-size:.8rem">Mãos: D = direita, E = esquerda. Digite a sequência acima da linha (ignore pausas e bumbo; use - para pular uma nota) ou toque no ponto abaixo de uma nota para alternar D, E e vazio.</p>
   <div class="sc"><div id="stage"></div></div>
   <div id="handsLegend" class="leg hide"><span><b>D</b> = mão direita</span><span><b>E</b> = mão esquerda</span></div>
   <div class="leg"><span>Prato</span><span>Chimbal (○ = aberto)</span><span>Ride</span><span>Tom 1</span><span>Tom 2</span><span>Caixa</span><span>Surdo</span><span>Bumbo</span><span>(de cima para baixo)</span></div>
@@ -1756,17 +1766,36 @@ function handNote(m,c){return m.rows&&m.rows.some(function(row,r){return r<8&&!!
 function handTargets(m){var out=[];for(var c=0;c<cells(m);c++)if(handNote(m,c))out.push(c);return out;}
 function ensureHands(m){var n=cells(m),a=Array.isArray(m.hands)?m.hands:[];m.hands=Array.from({length:n},function(_,c){return handNote(m,c)&&(a[c]===1||a[c]===2)?a[c]:0;});return m.hands;}
 function hasHands(m){return !!(m.hands&&m.hands.some(Boolean));}
-function handsEditOpen(){return !student&&!!$('handsEditor')&&$('handsEditor').open;}
+var handDrafts=new WeakMap(),handMessages=new WeakMap();
 function handLabel(v){return v===1?'D':v===2?'E':'';}
 function handText(m){var a=ensureHands(m),str=handTargets(m).map(function(c){return handLabel(a[c])||'-';}).join('').replace(/-+$/,'');return str.replace(/(.{4})(?=.)/g,'$1 ');}
-function updateHandsPanel(force){
-  if(student||!S[sel])return;
-  var m=S[sel],n=handTargets(m).length,input=$('handSequence');
-  $('handLabel').textContent='Compasso '+(sel+1)+' — sequência de mãos ('+n+' posições)';
-  if(force||document.activeElement!==input)input.value=handText(m);
-  $('applyHands').disabled=!n;$('clearHands').disabled=!hasHands(m);
+function lineHands(i){
+  var m=S[i],n=handTargets(m).length,value=handDrafts.has(m)?handDrafts.get(m):handText(m),msg=handMessages.get(m)||{};
+  return '<div class="line-hands"><label><span title="'+n+' posições de mãos na linha">Mãos (D/E) · '+n+' pos.</span><input type="text" data-hand-input="'+i+'" aria-label="Sequência de mãos da linha '+(i+1)+'" maxlength="180" placeholder="Ex.: DEDD EDEE" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(value)+'"></label>'+
+    '<button type="button" class="line-apply-hands" data-hand-action="apply" data-hand-index="'+i+'"'+(!n?' disabled':'')+'>Aplicar</button>'+
+    '<button type="button" data-hand-action="clear" data-hand-index="'+i+'"'+(!value&&!hasHands(m)?' disabled':'')+'>Limpar mãos</button>'+
+    '<p class="line-hands-status'+(msg.warn?' warn':'')+'" role="status" aria-live="polite" data-hand-status="'+i+'">'+esc(msg.text||'')+'</p></div>';
 }
-function handsStatus(msg,warn){var el=$('handsStatus');el.textContent=msg;el.classList.toggle('warn',!!warn);}
+function setLineHandStatus(i,message,warn){
+  var m=S[i];if(!m)return;
+  if(message)handMessages.set(m,{text:message,warn:!!warn});else handMessages.delete(m);
+  var el=$('stage').querySelector('[data-hand-status="'+i+'"]');
+  if(el){el.textContent=message;el.classList.toggle('warn',!!warn);}
+}
+function editLineHands(i,action,raw){
+  if(student||!Number.isInteger(i)||!S[i])return;
+  var m=S[i],result;
+  if(action==='apply'){
+    var input=$('stage').querySelector('[data-hand-input="'+i+'"]');
+    var value=raw!==undefined?raw:input?input.value:handDrafts.has(m)?handDrafts.get(m):handText(m);
+    result=applyHandSequence(m,value);
+    if(result.error){setLineHandStatus(i,result.error,true);return false;}
+    handDrafts.delete(m);handMessages.set(m,{text:result.count+' de '+result.total+' posições marcadas.',warn:false});
+  }else if(action==='clear'){
+    m.hands=new Array(cells(m)).fill(0);handDrafts.delete(m);handMessages.delete(m);
+  }else return false;
+  sel=i;typeChoiceMeasure=null;refresh();return true;
+}
 function applyHandSequence(m,raw){
   var str=raw.toUpperCase().replace(/\s+/g,'');
   if(!str||!/^[DE-]+$/.test(str))return {error:'Digite D, E ou - (pausa na indicação).'};
@@ -1822,9 +1851,9 @@ function kindControl(m,mi,x,y){
   return '<g class="kind-control" role="button" tabindex="0" aria-label="Compasso '+(mi+1)+': '+(m.k?'Virada':'Ritmo')+'. Alterar tipo" aria-expanded="false" data-kind-mi="'+mi+'" data-kind-open="1"><rect x="'+(x-3)+'" y="'+top+'" width="100" height="'+h+'" rx="4"/><text data-mn="'+mi+'" x="'+(x+4)+'" y="'+(y+4)+'" font-size="12" font-weight="700">'+label+' ▾</text></g>';
 }
 function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
-  var hasAccent=false,hasGhost=false,showHands=handsEditOpen();
+  var hasAccent=false,hasGhost=false,showHands=false;
   for(z=i0;z<j0;z++){ex+=(S[z].rs?14:0)+(S[z].re?10:0);w+=mw(S[z]);
-    if(hasHands(S[z]))showHands=true;
+    if(hasHands(S[z])||(!student&&handTargets(S[z]).length))showHands=true;
     S[z].rows.forEach(function(r){if(r.indexOf(2)!==-1)hasAccent=true;if(r.indexOf(3)!==-1)hasGhost=true;});}
   scl=Math.max(hasGhost?1:.8,(AV-X0-ex)/w);w=w*scl+ex-10;
   var W=X0+w+10,pad=hasAccent?40:22,H=135+pad-22+(showHands?16:0),labelY=hasAccent?-28:-12,g='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><g transform="translate(0,'+pad+')">';
@@ -1842,7 +1871,7 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
         var cx=x+q*cw+cw/2,ymin=999,ymax=-1,accented=false;info.cells.push({x:x+q*cw,w:cw});
         g+='<text x="'+cx+'" y="104" text-anchor="middle" font-size="'+(q==0?12:(sub==8?8:10))+'" font-weight="'+(q==0?700:400)+'" fill="#666">'+(q==0?(b+1):CNT[sub][q])+'</text>';
         if(showHands&&handNote(m,ci)){
-          var hv=m.hands&&m.hands[ci]||0,letter=handLabel(hv),edit=handsEditOpen();
+          var hv=m.hands&&m.hands[ci]||0,letter=handLabel(hv),edit=!student;
           if(letter||edit)g+='<text class="hand-mark" x="'+cx+'" y="120" text-anchor="middle" font-size="14" fill="'+(letter?'#222':'#a6b1b7')+'">'+(letter||'·')+'</text>';
           if(!student&&(edit||letter))g+='<rect class="hit hand-hit" data-hand="1" data-m="'+mi+'" data-c="'+ci+'" x="'+(x+q*cw)+'" y="108" width="'+cw+'" height="19" rx="2"><title>Alternar D, E e vazio</title></rect>';
         }
@@ -1895,6 +1924,30 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
 }
 // Comandos por linha, exclusivos do editor. No PDF e no modo aluno, system() gera apenas a pauta.
 var renderedMeasures=[],staffScrolls=new WeakMap();
+// Instrumentos e articulações locais na interface, mantendo a seleção global do editor.
+function lineToolbar(i){
+  var n=i+1;
+  var instruments=INS.map(function(ins){var on=ins[1]===tool;return '<button type="button" data-line-tool="'+ins[1]+'" data-tool-index="'+i+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+ins[0]+'</button>';}).join('');
+  var arts=[[1,'Normal'],[2,'&gt; Acento'],[3,'( ♪ ) Fantasma']].map(function(a){var on=a[0]===art;return '<button type="button" data-line-art="'+a[0]+'" data-tool-index="'+i+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+a[1]+'</button>';}).join('');
+  return '<div class="line-toolbar"><div class="line-instruments" role="group" aria-label="Instrumentos da linha '+n+'">'+instruments+'</div><div class="line-articulations" role="group" aria-label="Articulação da linha '+n+'"><span class="art-label">Articulação</span>'+arts+'</div>'+lineHands(i)+'</div>';
+}
+function syncLineTools(){
+  $('stage').querySelectorAll('button[data-line-tool],button[data-line-art]').forEach(function(b){
+    var on=b.dataset.lineTool!==undefined?+b.dataset.lineTool===tool:+b.dataset.lineArt===art;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+  });
+}
+function chooseLineTool(index,instrument,articulation){
+  if(student||!Number.isInteger(index)||index<0||index>=S.length)return;
+  if(instrument!==null&&(!Number.isInteger(instrument)||instrument<0||instrument>=NR))return;
+  if(articulation!==null&&[1,2,3].indexOf(articulation)<0)return;
+  var changed=sel!==index,hadChoice=!!typeChoiceMeasure;typeChoiceMeasure=null;sel=index;
+  if(instrument!==null)tool=instrument;
+  if(articulation!==null)art=articulation;
+  if(changed)panel();
+  if(hadChoice)render();else syncLineTools();
+  if(instrument!==null)hit(tool);
+}
 function lineActions(i){
   var cap=S.length>=MAXM,only=S.length<=1,n=i+1;
   return '<div class="line-actions" role="group" aria-label="Comandos da linha '+n+'">'+
@@ -1910,12 +1963,11 @@ function render(){
   AV=Math.max(120,full-20-(side?132:0));var h='',sy=0;LAY=[];
   for(var i=0;i<S.length;i++){
     ensureHands(S[i]);var score=system(i,i+1,sy++);
-    h+=student?score:'<div class="score-row"><div class="score-staff" data-staff-index="'+i+'">'+score+'</div>'+lineActions(i)+'</div>';
+    h+=student?score:'<div class="score-row">'+lineToolbar(i)+'<div class="score-staff" data-staff-index="'+i+'">'+score+'</div>'+lineActions(i)+'</div>';
   }
   stage.innerHTML=h;renderedMeasures=S.slice();
   if(!student)stage.querySelectorAll('.score-staff').forEach(function(el){var m=S[+el.dataset.staffIndex];if(m&&staffScrolls.has(m))el.scrollLeft=staffScrolls.get(m);});
   $('handsLegend').classList.toggle('hide',!S.some(hasHands));
-  updateHandsPanel(false);
   if(playing&&F.length){var nx=F[k],jj=0;F=flat();if(nx)for(var z=0;z<F.length;z++)if(F[z].mi==nx.mi&&F[z].ci==nx.ci){jj=z;break;}k=jj;}
   if(draftReady&&!student)autosave();
 }
@@ -1927,7 +1979,7 @@ function panel(){
   var sb=S[sel].subs,li=sb.length-1;$('all').value=sb[0];$('last').value=(li>0&&sb[li]!=sb[0])?sb[li]:0;
   var fo='',pv=+$('fb').value||0;sb.forEach(function(s,i){fo+='<option value="'+i+'">'+(i+1)+'</option>'});$('fb').innerHTML=fo;$('fb').value=pv<sb.length?pv:0;
   var b='';S[sel].subs.forEach(function(v,i){b+='<label>Pulso '+(i+1)+' <select data-b="'+i+'">'+SUBS.map(function(s){return '<option value="'+s+'"'+(s==v?' selected':'')+'>'+SUBN[s]+'</option>'}).join('')+'</select></label>'});
-  $('beats').innerHTML=b;updateHandsPanel(true);
+  $('beats').innerHTML=b;
 }
 function refresh(){panel();render();}
 var drag=null,dragged=false;
@@ -1949,28 +2001,40 @@ function endDrag(e){if(!drag)return;var g=drag;drag=null;if(!g.on)return;
 $('stage').addEventListener('pointerup',endDrag);$('stage').addEventListener('pointercancel',endDrag);
 function changeMeasureType(index,kind){
   var m=S[index];if(student||!m||(kind!==0&&kind!==1))return;
-  m.k=kind;sel=index;typeChoiceMeasure=null;handsStatus('',false);refresh();
+  m.k=kind;sel=index;typeChoiceMeasure=null;refresh();
 }
 function handleKindControl(target){
   var el=target.closest&&target.closest('[data-kind-mi]');if(!el||student)return false;
   var d=el.dataset,i=+d.kindMi,m=S[i];if(!m)return false;
   if(d.kindValue!==undefined){changeMeasureType(i,+d.kindValue);return true;}
-  if(d.kindOpen!==undefined){sel=i;typeChoiceMeasure=typeChoiceMeasure===m?null:m;handsStatus('',false);refresh();return true;}
+  if(d.kindOpen!==undefined){sel=i;typeChoiceMeasure=typeChoiceMeasure===m?null:m;refresh();return true;}
   return false;
 }
+$('stage').addEventListener('input',function(e){
+  if(student||e.target.dataset.handInput===undefined)return;
+  var i=+e.target.dataset.handInput,m=S[i];if(!m)return;
+  handDrafts.set(m,e.target.value);setLineHandStatus(i,'',false);
+  var clear=$('stage').querySelector('[data-hand-action="clear"][data-hand-index="'+i+'"]');
+  if(clear)clear.disabled=!e.target.value&&!hasHands(m);
+});
 $('stage').addEventListener('keydown',function(e){
   if(student)return;
+  if(e.key==='Enter'&&e.target.dataset.handInput!==undefined){e.preventDefault();editLineHands(+e.target.dataset.handInput,'apply',e.target.value);return;}
   if(e.key==='Escape'&&typeChoiceMeasure){e.preventDefault();typeChoiceMeasure=null;render();return;}
   if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-kind-mi]')){e.preventDefault();handleKindControl(e.target);var chosen=document.querySelector('#stage [data-kind-mi="'+sel+'"]');if(chosen)chosen.focus();}
 });
 $('stage').addEventListener('click',function(e){
   var d=e.target.dataset;if(student||dragged)return;
+  var handAction=e.target.closest&&e.target.closest('button[data-hand-action]');
+  if(handAction){editLineHands(+handAction.dataset.handIndex,handAction.dataset.handAction);return;}
+  var pick=e.target.closest&&e.target.closest('button[data-line-tool],button[data-line-art]');
+  if(pick){var p=pick.dataset;chooseLineTool(+p.toolIndex,p.lineTool===undefined?null:+p.lineTool,p.lineArt===undefined?null:+p.lineArt);return;}
   var action=e.target.closest&&e.target.closest('button[data-line-action]');
   if(action){editLine(action.dataset.lineAction,+action.dataset.lineIndex);return;}
   if(handleKindControl(e.target))return;
   var wasChoosing=!!typeChoiceMeasure;typeChoiceMeasure=null;
-  if(d.mn!==undefined){sel=+d.mn;handsStatus('',false);refresh();return;}
-  if(d.hand!==undefined){var hm=S[+d.m],hc=+d.c;if(hm&&handNote(hm,hc)){ensureHands(hm);hm.hands[hc]=(hm.hands[hc]+1)%3;sel=+d.m;handsStatus('',false);refresh();}return;}
+  if(d.mn!==undefined){sel=+d.mn;refresh();return;}
+  if(d.hand!==undefined){var hm=S[+d.m],hc=+d.c;if(hm&&handNote(hm,hc)){ensureHands(hm);hm.hands[hc]=(hm.hands[hc]+1)%3;handDrafts.delete(hm);handMessages.delete(hm);sel=+d.m;refresh();}return;}
   if(d.accent!==undefined){
     // O acento é um símbolo compartilhado por eventuais notas simultâneas.
     // Retira somente as articulações acentuadas desse ponto, sem apagar as notas.
@@ -1986,7 +2050,7 @@ $('stage').addEventListener('click',function(e){
   if(note){if(r==1)m.rows[2][c]=0;else if(r==2)m.rows[1][c]=0;}
   render();if(note&&!playing)hit(r,note);
 });
-function go(n){typeChoiceMeasure=null;sel=Math.max(0,Math.min(S.length-1,n));handsStatus('',false);refresh();var t=document.querySelector('#stage text[data-mn="'+sel+'"]');if(t&&t.scrollIntoView)try{t.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}catch(e){}}
+function go(n){typeChoiceMeasure=null;sel=Math.max(0,Math.min(S.length-1,n));refresh();var t=document.querySelector('#stage text[data-mn="'+sel+'"]');if(t&&t.scrollIntoView)try{t.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}catch(e){}}
 $('sel').onchange=function(){go(+this.value)};$('pv').onclick=function(){go(sel-1)};$('nx').onclick=function(){go(sel+1)};
 $('ts').onchange=function(){var v=+this.value;
   if(S.some(function(m){return m.rows.some(function(a){return a.some(Boolean)})})&&!confirm('Trocar o compasso apaga as notas já escritas. Continuar?')){this.value=S[0].t;return;}
@@ -2013,7 +2077,7 @@ function editLine(action,index){
     S.splice(index,1);go(Math.min(index,S.length-1));
   }
 }
-$('clr').onclick=function(){S.forEach(fit2);render();};
+$('clr').onclick=function(){S.forEach(fit2);handDrafts=new WeakMap();handMessages=new WeakMap();render();};
 function fit2(m){fit(m);}
 function ex(){
   S=[mk(2),mk(2),mk(2),mk(2)];sel=3;
@@ -2025,14 +2089,6 @@ function ex(){
   
   refresh();}
 $('ex').onclick=ex;
-$('handsEditor').addEventListener('toggle',function(){if(!student){updateHandsPanel(true);render();}});
-$('applyHands').onclick=function(){
-  var result=applyHandSequence(S[sel],$('handSequence').value);
-  if(result.error){handsStatus(result.error,true);return;}
-  updateHandsPanel(true);render();handsStatus(result.count+' de '+result.total+' posições marcadas.',false);
-};
-$('clearHands').onclick=function(){S[sel].hands=new Array(cells(S[sel])).fill(0);updateHandsPanel(true);render();handsStatus('Indicações deste compasso removidas.',false);};
-$('handSequence').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('applyHands').click();}});
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 // ---- título, partituras salvas e backup da folha
@@ -2653,13 +2709,7 @@ $('mk').onclick=function(){
 };
 
 var INS=[['Prato',0],['Chimbal',1],['Chimbal aberto',2],['Ride',3],['Tom 1',4],['Tom 2',5],['Caixa',6],['Surdo',7],['Bumbo',8]];
-function pal(){$('pal').innerHTML=INS.map(function(i){return '<button data-t="'+i[1]+'"'+(i[1]==tool?' class="on"':'')+'>'+i[0]+'</button>'}).join('');}
-$('pal').onclick=function(e){var t=e.target.dataset.t;if(t===undefined)return;tool=+t;pal();hit(tool);};
-pal();
-$('art').addEventListener('click',function(e){
-  var b=e.target.closest('button[data-a]');if(!b)return;art=+b.dataset.a;
-  $('art').querySelectorAll('button[data-a]').forEach(function(btn){var on=+btn.dataset.a===art;btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));});
-});
+
 var ts='';TS.forEach(function(t,i){ts+='<option value="'+i+'">'+t[0]+'</option>'});$('ts').innerHTML=ts;
 var so=SUBS.map(function(s){return '<option value="'+s+'">'+SUBN[s]+'</option>'}).join('');
 $('all').innerHTML=so;$('last').innerHTML='<option value="0">Igual ao resto</option>'+so;
