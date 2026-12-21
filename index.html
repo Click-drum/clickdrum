@@ -53,6 +53,12 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-w
 .line-hands input:focus{outline:2px solid #0FB5F2;outline-offset:1px}
 .line-hands button.line-apply-hands{color:#075a76;background:#eaf7fd;border-color:#a6d8ea;font-weight:600}
 .line-hands button:disabled{opacity:.4;cursor:not-allowed}
+.line-hands button.line-play{background:#0FB5F2;border-color:#0FB5F2;color:#04212d;font-weight:700}
+.line-hands button.line-play[aria-pressed="true"]{background:#fff0ed;border-color:#e6aaa2;color:#9a221b}
+.line-hands button.line-play:hover{background:#bceaff;border-color:#78cce9}
+.line-hands button.line-play[aria-pressed="true"]:hover{background:#fbe0dc}
+.line-play-status{flex:1 0 100%;font-size:.73rem;color:#5e7782;margin:0}
+.line-play-status:empty{display:none}
 .line-hands-status{flex:1 0 100%;font-size:.73rem;color:#5e7782;margin:0}
 .line-hands-status:empty{display:none}
 .line-hands-status.warn{color:#a32118}
@@ -225,7 +231,7 @@ button,select,input{touch-action:manipulation}
   <p class="s ed" style="margin:0 0 8px">Escolha o instrumento e a articulação acima de cada pauta, depois toque na nota desejada. <b>Arraste a nota</b> para mudar sua posição. Toque em Ritmo ou Virada na linha para alterar o tipo.</p>
   <div class="ed" style="margin-bottom:9px">
     <button type="button" id="hatTest" style="font-size:.85rem;padding:6px 10px" title="Ouça batidas normais e acentuadas alternadas">🔊 Testar dinâmica do chimbal</button>
-    <p class="s" style="font-size:.8rem;margin:5px 0 0">Clique na cabeça da nota para apagá-la. Para retirar apenas o acento, clique no símbolo &gt; acima da nota; ela volta a soar normalmente.</p>
+    <p class="s" style="font-size:.8rem;margin:5px 0 0">Selecione Normal e clique na cabeça da nota para apagá-la. Com Acento selecionado, clique na nota existente para acentuá-la. Para retirar só o acento, clique no símbolo &gt; acima da nota.</p>
   </div>
   <div class="ed" style="margin-bottom:8px"><button id="fine">▦ Grade fina em todos os compassos (♬ 4 casinhas por tempo)</button></div>
   <p class="s ed" style="margin:0 0 8px;font-size:.8rem">Mãos: D = direita, E = esquerda. Digite a sequência acima da linha (ignore pausas e bumbo; use - para pular uma nota) ou toque no ponto abaixo de uma nota para alternar D, E e vazio.</p>
@@ -1774,7 +1780,13 @@ function lineHands(i){
   return '<div class="line-hands"><label><span title="'+n+' posições de mãos na linha">Mãos (D/E) · '+n+' pos.</span><input type="text" data-hand-input="'+i+'" aria-label="Sequência de mãos da linha '+(i+1)+'" maxlength="180" placeholder="Ex.: DEDD EDEE" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(value)+'"></label>'+
     '<button type="button" class="line-apply-hands" data-hand-action="apply" data-hand-index="'+i+'"'+(!n?' disabled':'')+'>Aplicar</button>'+
     '<button type="button" data-hand-action="clear" data-hand-index="'+i+'"'+(!value&&!hasHands(m)?' disabled':'')+'>Limpar mãos</button>'+
-    '<p class="line-hands-status'+(msg.warn?' warn':'')+'" role="status" aria-live="polite" data-hand-status="'+i+'">'+esc(msg.text||'')+'</p></div>';
+    linePlayButton(i)+
+    '<p class="line-hands-status'+(msg.warn?' warn':'')+'" role="status" aria-live="polite" data-hand-status="'+i+'">'+esc(msg.text||'')+'</p>'+
+    '<p class="line-play-status" role="status" aria-live="polite" data-line-play-status="'+i+'">'+esc(playStatusMeasure===m?playStatusText:'')+'</p></div>';
+}
+function linePlayButton(i){
+  var active=(playing||playStarting)&&playMeasure===S[i];
+  return '<button type="button" class="line-play" data-line-play="'+i+'" aria-pressed="'+active+'" aria-label="'+(active?'Parar':'Tocar')+' linha '+(i+1)+'" title="Repetir somente esta partitura">'+(active?'■ Parar':'▶ Tocar linha')+'</button>';
 }
 function setLineHandStatus(i,message,warn){
   var m=S[i];if(!m)return;
@@ -1957,6 +1969,7 @@ function lineActions(i){
 }
 function render(){
   var stage=$('stage');
+  if((playing||playStarting)&&playMeasure&&S.indexOf(playMeasure)<0)stopPlayback();
   // Preservar a rolagem horizontal de cada pauta ao editar notas e inserir outras linhas.
   stage.querySelectorAll('.score-staff').forEach(function(el){var old=renderedMeasures[+el.dataset.staffIndex];if(old)staffScrolls.set(old,el.scrollLeft);});
   var full=stage.parentElement.clientWidth||window.innerWidth||360,side=!student&&(window.innerWidth||full)>650;
@@ -1968,7 +1981,7 @@ function render(){
   stage.innerHTML=h;renderedMeasures=S.slice();
   if(!student)stage.querySelectorAll('.score-staff').forEach(function(el){var m=S[+el.dataset.staffIndex];if(m&&staffScrolls.has(m))el.scrollLeft=staffScrolls.get(m);});
   $('handsLegend').classList.toggle('hide',!S.some(hasHands));
-  if(playing&&F.length){var nx=F[k],jj=0;F=flat();if(nx)for(var z=0;z<F.length;z++)if(F[z].mi==nx.mi&&F[z].ci==nx.ci){jj=z;break;}k=jj;}
+  if(playing&&F.length){var nx=F[k],jj=0;F=playbackFlat();if(!F.length)stopPlayback();else{if(nx)for(var z=0;z<F.length;z++)if((playMeasure||F[z].mi==nx.mi)&&F[z].ci==nx.ci){jj=z;break;}k=jj;}}
   if(draftReady&&!student)autosave();
 }
 function showPH(mi,ci){var p=document.querySelectorAll('.ph');p.forEach(function(e){e.setAttribute('opacity','0')});
@@ -2025,6 +2038,8 @@ $('stage').addEventListener('keydown',function(e){
 });
 $('stage').addEventListener('click',function(e){
   var d=e.target.dataset;if(student||dragged)return;
+  var linePlay=e.target.closest&&e.target.closest('button[data-line-play]');
+  if(linePlay){toggleLine(+linePlay.dataset.linePlay);return;}
   var handAction=e.target.closest&&e.target.closest('button[data-hand-action]');
   if(handAction){editLineHands(+handAction.dataset.handIndex,handAction.dataset.handAction);return;}
   var pick=e.target.closest&&e.target.closest('button[data-line-tool],button[data-line-art]');
@@ -2044,8 +2059,10 @@ $('stage').addEventListener('click',function(e){
   }
   if(d.c===undefined){if(wasChoosing)render();return;}
   var r=d.r!==undefined?+d.r:tool,m=S[+d.m],c=+d.c,prev=m.rows[r][c];
-  // Qualquer nota existente é apagada com um clique, sem depender da articulação selecionada.
-  var note=prev?0:art;
+  // A ferramenta Acento modifica a nota existente sem apagá-la.
+  // Acento já aplicado permanece; somente o símbolo > retira a acentuação.
+  // No modo Normal (e Fantasma), clicar numa nota existente continua apagando-a.
+  var note=prev?(art===2?2:0):art;
   m.rows[r][c]=note;
   if(note){if(r==1)m.rows[2][c]=0;else if(r==2)m.rows[1][c]=0;}
   render();if(note&&!playing)hit(r,note);
@@ -2444,37 +2461,65 @@ $('hatTest').onclick=function(){
 };
 
 
-function flat(){var f=[],pos=0;S.forEach(function(m,mi){var ci=0;m.subs.forEach(function(sub,b){
+function flat(onlyIndex){var f=[],pos=0;S.forEach(function(m,mi){if(onlyIndex!==undefined&&mi!==onlyIndex)return;var ci=0;m.subs.forEach(function(sub,b){
   for(var q=0;q<sub;q++,ci++){var rr=[],vv=[];for(var r=0;r<NR;r++)if(m.rows[r][ci]){rr.push(r);vv.push(m.rows[r][ci]);}f.push({mi:mi,ci:ci,pos:pos+q/sub,rr:rr,vv:vv,bs:q==0,ac:b==0&&q==0});}pos+=1;});});f.T=pos;return f;}
+function playbackFlat(){
+  return playMeasure?flat(S.indexOf(playMeasure)):flat();
+}
 function tick(){var c=ctx;
-  while(next<c.currentTime+.12){var e=F[k];
+  if(!F.length){stopPlayback();return;}
+  while(playing&&next<c.currentTime+.12){var e=F[k];
     e.rr.forEach(function(r,i){sound(r,next,e.vv[i])});
     if(e.bs&&$('met').checked)click(c,next,e.ac);
-    (function(e,t){setTimeout(function(){if(playing)showPH(e.mi,e.ci)},Math.max(0,(t-c.currentTime)*1000));})(e,next);
+    (function(e,t,id,measure){setTimeout(function(){if(playing&&id===playAttempt){var mi=measure?S.indexOf(measure):e.mi;if(mi>=0)showPH(mi,e.ci)}},Math.max(0,(t-c.currentTime)*1000));})(e,next,playAttempt,playMeasure);
     var np=(k+1<F.length)?F[k+1].pos:F.T;next+=(np-e.pos)*60/(+$('bpm').value||80);k++;
-    if(k>=F.length){F=flat();k=0;}}}
-var playStarting=false,playAttempt=0;
-function playerStatus(text){var el=$('playStatus');el.textContent=text||'';el.classList.toggle('hide',!text);}
-function stopPlayback(message){
-  playAttempt++;playing=false;playStarting=false;clearInterval(timer);timer=null;$('play').textContent='▶ Tocar';showPH(-1);playerStatus(message||'');
+    if(k>=F.length){F=playbackFlat();k=0;if(!F.length){stopPlayback();return;}}}}
+var playStarting=false,playAttempt=0,playMeasure=null,playStatusMeasure=null,playStatusText='';
+function syncPlayButtons(){
+  $('play').textContent=(playing||playStarting)?'■ Parar':'▶ Tocar';
+  $('stage').querySelectorAll('button[data-line-play]').forEach(function(b){
+    var i=+b.dataset.linePlay,on=(playing||playStarting)&&playMeasure===S[i];
+    b.textContent=on?'■ Parar':'▶ Tocar linha';b.setAttribute('aria-pressed',String(on));
+    b.setAttribute('aria-label',(on?'Parar':'Tocar')+' linha '+(i+1));
+  });
 }
-async function toggle(){
+function playerStatus(text){
+  playStatusText=text||'';var el=$('playStatus');el.textContent=playStatusText;el.classList.toggle('hide',!text);
+  $('stage').querySelectorAll('[data-line-play-status]').forEach(function(p){p.textContent=S[+p.dataset.linePlayStatus]===playStatusMeasure?playStatusText:'';});
+}
+function stopPlayback(message){
+  playAttempt++;playing=false;playStarting=false;clearInterval(timer);timer=null;playMeasure=null;syncPlayButtons();showPH(-1);playerStatus(message||'');
+}
+function toggle(){
   if(playing||playStarting){stopPlayback();return;}
+  return startPlayback(null);
+}
+function toggleLine(i){
+  if(student||!Number.isInteger(i)||!S[i])return;
+  var m=S[i],same=(playing||playStarting)&&playMeasure===m;
+  if(playing||playStarting)stopPlayback();
+  if(same)return;
+  sel=i;typeChoiceMeasure=null;panel();
+  return startPlayback(m);
+}
+async function startPlayback(measure){
+  playMeasure=measure;playStatusMeasure=measure;
   var id=++playAttempt,c;
-  try{c=ac();}catch(e){playerStatus(e.message||'Não foi possível iniciar o áudio.');return;}
-  playStarting=true;$('play').textContent='■ Parar';playerStatus('Preparando os sons da bateria…');
+  try{c=ac();}catch(e){stopPlayback(e.message||'Não foi possível iniciar o áudio.');return;}
+  playStarting=true;syncPlayButtons();playerStatus('Preparando os sons da bateria…');
   var deadline=Date.now()+4500;
   // A chamada ac() acima ocorre no toque/clique; só agendar após desbloquear o contexto.
   while(c.state!=='running'&&Date.now()<deadline&&id===playAttempt)await new Promise(function(r){setTimeout(r,70)});
   if(id!==playAttempt)return;
   if(c.state!=='running'){stopPlayback('O navegador bloqueou o áudio. Toque novamente em Tocar.');return;}
-  var used=Array.from(new Set(flat().reduce(function(a,e){return a.concat(e.rr)},[])));
+  var used=Array.from(new Set(playbackFlat().reduce(function(a,e){return a.concat(e.rr)},[])));
   while(used.some(function(r){return !DB[r]})&&Date.now()<deadline&&id===playAttempt){
     loadD(c);await new Promise(function(r){setTimeout(r,70)});
   }
   if(id!==playAttempt)return;
   if(used.some(function(r){return !DB[r]})){stopPlayback('Ainda não foi possível carregar os sons reais. Toque em Tocar novamente.');return;}
-  playStarting=false;playing=true;F=flat();k=0;next=c.currentTime+.08;playerStatus('');timer=setInterval(tick,25);tick();
+  F=playbackFlat();if(!F.length){stopPlayback();return;}
+  playStarting=false;playing=true;k=0;next=c.currentTime+.08;syncPlayButtons();playerStatus('');timer=setInterval(tick,25);tick();
 }
 $('play').onclick=toggle;
 
