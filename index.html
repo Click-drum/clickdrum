@@ -37,6 +37,20 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-w
 .sc{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;background:#fff;border-radius:10px;border:1px solid var(--line)}
 #stage{display:block;width:100%;min-width:100%}
 .sc svg{display:block;max-width:none;touch-action:pan-x pan-y}.sc svg+svg{border-top:1px solid var(--line)}
+.score-row{display:grid;grid-template-columns:minmax(0,1fr) 126px;gap:6px;align-items:center;padding:2px 7px 2px 0;border-bottom:1px solid #d0dee6;background:#fff}
+.score-row:last-child{border-bottom:0}
+.score-staff{min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.line-actions{display:flex;flex-direction:column;gap:5px;padding:5px 0 5px 7px;border-left:1px solid #d0dee6}
+.line-actions button{font-size:.76rem;font-weight:600;line-height:1.15;min-height:32px;padding:6px 5px;white-space:nowrap;border-radius:7px;background:#fff;color:#28444e;border:1px solid #c6d9e0;touch-action:manipulation}
+.line-actions .line-add{color:#075a76;background:#eaf7fd;border-color:#a6d8ea}
+.line-actions .line-remove{color:#a32118;border-color:#efd0cc}
+.line-actions button:hover:not(:disabled){background:#e3f2f8;border-color:#0a7ea8}
+.line-actions button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:650px){
+  .score-row{grid-template-columns:minmax(0,1fr);gap:1px;padding:0 0 5px}
+  .line-actions{flex-direction:row;justify-content:flex-end;flex-wrap:wrap;border-left:0;padding:2px 7px}
+  .line-actions button{min-height:34px;padding:6px 9px}
+}
 .hit{fill:transparent;cursor:pointer;pointer-events:all;touch-action:manipulation}.hit:hover{fill:rgba(15,181,242,.16)}
 button,select,input{touch-action:manipulation}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--mut);margin-top:8px}
@@ -91,7 +105,7 @@ button,select,input{touch-action:manipulation}
   @page{size:A4 portrait;margin:0}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html,body{margin:0!important;padding:0!important;background:#fff!important}
-  body.printing main{display:none!important}
+  body.printing main,.line-actions{display:none!important}
   body.printing #sheet{display:block!important;width:100%;margin:0;padding:0}
   /* Seis linhas por folha. Margem interna: elimina o cabeçalho/rodapé automático nos navegadores que respeitam @page. */
   .sh-page{width:100%;height:296mm;padding:9mm 10mm;box-sizing:border-box;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid}
@@ -166,7 +180,6 @@ button,select,input{touch-action:manipulation}
 <div class="card ed">
   <div class="bar">
     <button id="pv" title="Compasso anterior">◀</button><label>Compasso <select id="sel"></select></label><button id="nx" title="Próximo compasso">▶</button>
-    <button id="add">+ NOVA LINHA</button><button id="dup">Duplicar</button><button id="del">Remover</button>
   </div>
   <div class="bar" style="margin-top:10px">
     <label>Tipo <select id="kd"><option value="0">Ritmo</option><option value="1">Virada</option></select></label><label><input type="checkbox" id="rs"> ‖: início</label><label><input type="checkbox" id="re"> :‖ fim</label><label>Notas do compasso <select id="all"></select></label>
@@ -1877,10 +1890,27 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
   }
   return g+'</g></svg>';
 }
+// Comandos por linha, exclusivos do editor. No PDF e no modo aluno, system() gera apenas a pauta.
+var renderedMeasures=[],staffScrolls=new WeakMap();
+function lineActions(i){
+  var cap=S.length>=MAXM,only=S.length<=1,n=i+1;
+  return '<div class="line-actions" role="group" aria-label="Comandos da linha '+n+'">'+
+    '<button type="button" class="line-add" data-line-action="add" data-line-index="'+i+'" aria-label="Adicionar nova linha após a linha '+n+'"'+(cap?' disabled':'')+'>+ NOVA LINHA</button>'+
+    '<button type="button" data-line-action="dup" data-line-index="'+i+'" aria-label="Duplicar linha '+n+'"'+(cap?' disabled':'')+'>Duplicar</button>'+
+    '<button type="button" class="line-remove" data-line-action="del" data-line-index="'+i+'" aria-label="Remover linha '+n+'"'+(only?' disabled':'')+'>Remover</button></div>';
+}
 function render(){
-  AV=($('stage').parentElement.clientWidth||window.innerWidth||360)-20;var h='',sy=0;LAY=[];
-  for(var i=0;i<S.length;i++){ensureHands(S[i]);h+=system(i,i+1,sy++);}
-  $('stage').innerHTML=h;
+  var stage=$('stage');
+  // Preservar a rolagem horizontal de cada pauta ao editar notas e inserir outras linhas.
+  stage.querySelectorAll('.score-staff').forEach(function(el){var old=renderedMeasures[+el.dataset.staffIndex];if(old)staffScrolls.set(old,el.scrollLeft);});
+  var full=stage.parentElement.clientWidth||window.innerWidth||360,side=!student&&(window.innerWidth||full)>650;
+  AV=Math.max(120,full-20-(side?132:0));var h='',sy=0;LAY=[];
+  for(var i=0;i<S.length;i++){
+    ensureHands(S[i]);var score=system(i,i+1,sy++);
+    h+=student?score:'<div class="score-row"><div class="score-staff" data-staff-index="'+i+'">'+score+'</div>'+lineActions(i)+'</div>';
+  }
+  stage.innerHTML=h;renderedMeasures=S.slice();
+  if(!student)stage.querySelectorAll('.score-staff').forEach(function(el){var m=S[+el.dataset.staffIndex];if(m&&staffScrolls.has(m))el.scrollLeft=staffScrolls.get(m);});
   $('handsLegend').classList.toggle('hide',!S.some(hasHands));
   updateHandsPanel(false);
   if(playing&&F.length){var nx=F[k],jj=0;F=flat();if(nx)for(var z=0;z<F.length;z++)if(F[z].mi==nx.mi&&F[z].ci==nx.ci){jj=z;break;}k=jj;}
@@ -1932,6 +1962,8 @@ $('stage').addEventListener('keydown',function(e){
 });
 $('stage').addEventListener('click',function(e){
   var d=e.target.dataset;if(student||dragged)return;
+  var action=e.target.closest&&e.target.closest('button[data-line-action]');
+  if(action){editLine(action.dataset.lineAction,+action.dataset.lineIndex);return;}
   if(handleKindControl(e.target))return;
   var wasChoosing=!!typeChoiceMeasure;typeChoiceMeasure=null;
   if(d.mn!==undefined){sel=+d.mn;handsStatus('',false);refresh();return;}
@@ -1964,9 +1996,20 @@ $('all').onchange=function(){var m=S[sel],v=+this.value,lv=+$('last').value,li=m
 $('last').onchange=function(){var m=S[sel],li=m.subs.length-1,t=(+this.value)||(+$('all').value);
   if(m.subs[li]!=t)setSub(m,li,t);refresh();};
 $('beats').onchange=function(e){var b=e.target.dataset.b;if(b===undefined)return;setSub(S[sel],+b,+e.target.value);refresh();};
-$('add').onclick=function(){if(S.length>=MAXM)return;var c=S[sel],m=mk(c.t);S.splice(sel+1,0,m);go(sel+1);};
-$('dup').onclick=function(){if(S.length>=MAXM)return;var c=S[sel];S.splice(sel+1,0,{t:c.t,k:c.k,subs:c.subs.slice(),rows:c.rows.map(function(a){return a.slice()}),hands:ensureHands(c).slice()});go(sel+1);};
-$('del').onclick=function(){if(S.length<2)return;S.splice(sel,1);sel=Math.min(sel,S.length-1);refresh();};
+function editLine(action,index){
+  if(student||!Number.isInteger(index)||index<0||index>=S.length)return;
+  var c=S[index];
+  if(action==='add'){
+    if(S.length>=MAXM)return;
+    S.splice(index+1,0,mk(c.t));go(index+1);
+  }else if(action==='dup'){
+    if(S.length>=MAXM)return;
+    S.splice(index+1,0,{t:c.t,k:c.k,subs:c.subs.slice(),rows:c.rows.map(function(a){return a.slice()}),hands:ensureHands(c).slice()});go(index+1);
+  }else if(action==='del'){
+    if(S.length<=1)return;
+    S.splice(index,1);go(Math.min(index,S.length-1));
+  }
+}
 $('clr').onclick=function(){S.forEach(fit2);render();};
 function fit2(m){fit(m);}
 function ex(){
@@ -2622,7 +2665,7 @@ function boot(){
     wavStatus('Ouça a aula ou baixe o arquivo WAV para estudar sem internet. O áudio usa o BPM e o metrônomo escolhidos acima.');
     $('sub').textContent='Toque o botão, acompanhe a partitura e estude junto. Você pode mudar o BPM e ligar o metrônomo.';render();}
   else{document.querySelectorAll('.ed').forEach(function(e){e.classList.remove('hide')});$('studentAudio').classList.add('hide');
-    $('sub').textContent='Escolha o compasso, marque cada compasso como Ritmo ou Virada e clique na pauta para colocar notas (1 compasso por linha). Depois gere o QR Code para o aluno.';
+    $('sub').textContent='Clique na pauta para colocar notas. Use os comandos junto de cada linha para adicionar, duplicar ou remover e depois gere o QR Code para o aluno.';
     restoreBase();restoreEditor();}}
 window.addEventListener('hashchange',function(){if(playing||playStarting)toggle();boot();});
 preD();boot();
