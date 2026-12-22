@@ -339,6 +339,11 @@ button,select,input{touch-action:manipulation}
 </div>
 
 <div class="card">
+  <div class="bar ed" style="margin-bottom:10px" role="group" aria-label="Histórico da partitura">
+    <button type="button" id="undoScore" title="Desfazer (Ctrl+Z / ⌘Z)" aria-keyshortcuts="Control+Z Meta+Z" disabled>↶ Desfazer</button>
+    <button type="button" id="redoScore" title="Refazer (Ctrl+Y / Ctrl+Shift+Z / ⌘Shift+Z)" aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" disabled>↷ Refazer</button>
+    <span class="s" id="historyStatus" role="status" aria-live="polite"></span>
+  </div>
   <div class="sc"><div id="stage"></div></div>
   <div id="handsLegend" class="leg hide"><span><b>D</b> = mão direita</span><span><b>E</b> = mão esquerda</span></div>
   <div class="leg"><span>Crash</span><span>Chimbal (○ = aberto)</span><span>Ride</span><span>Tom 1</span><span>Tom 2</span><span>Caixa (× = aro; ⊗ = rimshot)</span><span>Surdo</span><span>Bumbo</span><span>(de cima para baixo)</span></div>
@@ -2686,7 +2691,7 @@ function syncHome(preselect){
   $('homeOpenSaved').disabled=!n;
 }
 function showHome(){
-  homeActive=true;draftReady=false;demoBaseline=null;
+  homeActive=true;draftReady=false;demoBaseline=null;resetScoreHistory(false);
   $('startView').classList.remove('hide');$('editorView').classList.add('hide');$('homeBack').classList.add('hide');
   $('demoNotice').classList.add('hide');$('startLibrary').classList.add('hide');$('startSaved').setAttribute('aria-expanded','false');
   syncHome();homeMessage(storageBlocked?'Não foi possível ler o armazenamento local. Os dados existentes não serão substituídos.': '',storageBlocked);
@@ -2719,6 +2724,7 @@ function prepareReplacement(){
   return archiveDraft();
 }
 function resetLessonControls(){
+  resetScoreHistory(false);
   if(playing||playStarting)stopPlayback();
   typeChoiceMeasure=null;tool=6;art=1;sel=0;
   $('bpm').value='80';$('met').checked=false;$('cvol').value='70';
@@ -2751,7 +2757,7 @@ $('startDemo').onclick=function(){
   if(cloudBusy)return;
   draftReady=false;resetLessonControls();showEditorView();
   $('pt').value='Aula de demonstração';ex();demoBaseline=snapshot();
-  $('demoNotice').classList.remove('hide');draftReady=true;showSave('Exemplo pronto para experimentar.',false);
+  $('demoNotice').classList.remove('hide');draftReady=true;resetScoreHistory(true);showSave('Exemplo pronto para experimentar.',false);
 };
 $('homeBack').onclick=function(){
   if(cloudBusy){showSave('Aguarde a operação com o Google Drive terminar.',true);return;}
@@ -2759,6 +2765,55 @@ $('homeBack').onclick=function(){
   if(playing||playStarting)stopPlayback();clearPublicationPreview();closeCopyPanel();showHome();
 };
 function showSave(message,warn){var el=$('saveStatus');if(el.textContent!==message)el.textContent=message;el.classList.toggle('warn',!!warn);if(homeActive)homeMessage(message,warn);}
+// Histórico da partitura: passos independentes por aula, sem alterar títulos, BPM ou arquivos salvos.
+var scoreHistory=[],scoreFuture=[],scoreCurrent=null,scoreHistoryLimit=100;
+function scoreHistoryState(){return {data:JSON.stringify(S),sel:sel};}
+function syncHistoryButtons(){
+  $('undoScore').disabled=!scoreHistory.length;
+  $('redoScore').disabled=!scoreFuture.length;
+}
+function resetScoreHistory(seed){
+  scoreHistory=[];scoreFuture=[];scoreCurrent=seed&&S.length?scoreHistoryState():null;
+  $('historyStatus').textContent='';syncHistoryButtons();
+}
+function trackScoreHistory(){
+  if(!draftReady||student||homeActive||!S.length)return;
+  var next=scoreHistoryState();
+  if(scoreCurrent&&next.data!==scoreCurrent.data){
+    scoreHistory.push(scoreCurrent);
+    if(scoreHistory.length>scoreHistoryLimit)scoreHistory.shift();
+    scoreFuture=[];$('historyStatus').textContent='';
+  }
+  scoreCurrent=next;syncHistoryButtons();
+}
+function stepScoreHistory(redo){
+  if(student||homeActive||!draftReady||cloudBusy)return false;
+  trackScoreHistory();
+  var from=redo?scoreFuture:scoreHistory,to=redo?scoreHistory:scoreFuture;
+  if(!from.length)return false;
+  if(playing||playStarting)stopPlayback();
+  to.push(scoreCurrent);
+  var state=from.pop();
+  S=JSON.parse(state.data);sel=Math.max(0,Math.min(S.length-1,state.sel));
+  typeChoiceMeasure=null;drag=null;
+  // A nova partitura possui novos objetos; não reutilizar rascunhos de mãos/rudimentos.
+  handDrafts=new WeakMap();handMessages=new WeakMap();rudimentDrafts=new WeakMap();
+  scoreCurrent=scoreHistoryState();clearPublicationPreview();
+  refresh();
+  $('historyStatus').textContent=redo?'Alteração refeita.':'Alteração desfeita.';
+  syncHistoryButtons();return true;
+}
+$('undoScore').onclick=function(){stepScoreHistory(false);};
+$('redoScore').onclick=function(){stepScoreHistory(true);};
+document.addEventListener('keydown',function(e){
+  if(student||homeActive||!draftReady||e.defaultPrevented||e.isComposing||e.altKey||!(e.ctrlKey||e.metaKey))return;
+  var target=e.target;
+  // Dentro de campos de texto, manter o desfazer nativo da digitação.
+  if(target&&(target.isContentEditable||target.closest&&target.closest('textarea,[contenteditable="true"],input:not([type]),input[type="text"],input[type="number"],input[type="email"],input[type="search"],input[type="password"],input[type="url"],input[type="tel"]')))return;
+  var key=e.key.toLowerCase();
+  if(key!=='z'&&key!=='y')return;
+  e.preventDefault();stepScoreHistory(key==='y'||e.shiftKey);
+});
 function snapshot(){return {title:$('pt').value.trim(),score:enc()};}
 function validSnapshot(o){
   if(!o||typeof o.title!=='string'||o.title.length>120||typeof o.score!=='string'||o.score.length>60000)return false;
@@ -2783,6 +2838,7 @@ function persist(){
 }
 function autosave(){
   if(!draftReady||student||homeActive||!S.length)return;
+  trackScoreHistory();
   var d=snapshot();if(!validSnapshot(d)){showSave('Confira o BPM antes de salvar o exercício.',true);return;}
   var adopted=adoptDemo(d,false);if(adopted===null)return true;if(!adopted)return false;
   exerciseStore.draft=d;
@@ -2830,7 +2886,7 @@ function applySnapshot(d){
   if(!validSnapshot(d))return false;
   if(playing||playStarting)toggle();var old=draftReady;draftReady=false;
   if(!dec(d.score)){draftReady=old;return false;}
-  $('pt').value=d.title;sel=0;refresh();draftReady=old;return true;
+  $('pt').value=d.title;sel=0;refresh();draftReady=old;resetScoreHistory(true);return true;
 }
 function restoreEditor(){
   draftReady=false;exerciseStore={version:1,draft:null,saved:[]};storageBlocked=false;
