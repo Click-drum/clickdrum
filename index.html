@@ -2020,14 +2020,12 @@ function bw(s){return Math.max(s*16,48)*scl}
 function mw(m){return m.subs.reduce(function(a,s){return a+bw(s)},0)}
 function tup(t,s){return TS[t][3]?(s===2||s===4||s===8):(s===3||s===6)}
 
-// Pausas e durações são derivadas das posições, nunca gravadas como eventos de áudio.
-// Pratos/chimbal dão a condução; caixa, toms, surdo e bumbo formam o grupo
-// dos tambores. Em condução mista, os tambores compartilham as mesmas hastes
-// com os pratos (quando simultâneos), mas suas pausas de ritmo ainda aparecem.
-function hasDrumAccompaniment(m){
-  var cymbal=m.rows.slice(0,4).some(function(row){return row.some(Boolean);});
-  var drum=m.rows.slice(4,NR).some(function(row){return row.some(Boolean);});
-  return cymbal&&drum;
+// Pausas visíveis somente no acompanhamento do bumbo, sem poluir a voz das mãos.
+// Caixa/toms simultâneos também ocupam o pulso (hastes compartilhadas).
+function kickRestMode(m){
+  if(!m.rows[8].some(Boolean))return 0;
+  if(!m.rows.some(function(row,r){return r!==8&&row.some(Boolean);}))return 2;
+  return m.k===0&&m.rows.slice(0,4).some(function(row){return row.some(Boolean);})?1:0;
 }
 function beatValue(t){return TS[t][3]?1.5:(TS[t][0].endsWith('/8')?.5:1);}
 function slotValue(t,sub){
@@ -2076,22 +2074,18 @@ function rst(t,cx,d,dy,whole){var names=['semínima','colcheia','semicolcheia','
   if(d)o+='<circle cx="9" cy="58" r="1.6"/>';
   return o+'</g>';
 }
-// Um único conjunto de hastes, sempre para cima. Não há voz independente de bumbo.
-// As pausas adicionais só pertencem ao grupo dos tambores quando uma condução
-// de pratos continua durante o silêncio. Se toda a bateria fica em silêncio,
-// o desenho usa a pausa comum, sem duplicar figuras.
-function accompanimentRests(t,allOn,drumsOn){
-  var common=planBeat(t,allOn).filter(function(e){return e.rest;});
-  if(!drumsOn)return common.map(function(e){return Object.assign({lower:false},e);});
-  var lower=planBeat(t,drumsOn).filter(function(e){
-    return e.rest&&allOn.slice(e.q,e.q+e.span).some(Boolean);
-  }).map(function(e){return Object.assign({lower:true},e);});
-  var shared=common.filter(function(e){
-    return !lower.some(function(p){return e.q<p.q+p.span&&p.q<e.q+e.span;});
-  }).map(function(e){return Object.assign({lower:false},e);});
-  return shared.concat(lower).sort(function(a,b){return a.q-b.q;});
+// Não desenhar as pausas da voz geral: a grade continua determinando
+// durações, ligaduras e silêncios de áudio normalmente. Nos ritmos, a pausa
+// inferior indica apenas o espaço do acompanhamento com bumbo; um pulso
+// ocupado exclusivamente por caixa/toms não recebe pausas extras.
+function accompanimentRests(t,drumsOn,kickOn,cymbalsOn,mode){
+  if(!mode)return [];
+  if(mode===1&&!kickOn.some(Boolean)&&drumsOn.some(Boolean))return [];
+  return planBeat(t,drumsOn).filter(function(e){
+    return e.rest&&(mode===2||cymbalsOn.slice(e.q,e.q+e.span).some(Boolean));
+  });
 }
-function rhythmVoice(t,hn,cols,x,cw,drumsOn){
+function rhythmVoice(t,hn,cols,x,cw,drumsOn,kickOn,cymbalsOn,mode){
   var plan=planBeat(t,hn),g='',group=[];
   function beams(){
     if(!group.length)return;
@@ -2117,10 +2111,8 @@ function rhythmVoice(t,hn,cols,x,cw,drumsOn){
     var o=Object.assign({},c,e);
     if(e.level===0){beams();group.push(o);beams();}else group.push(o);
   });beams();
-  accompanimentRests(t,hn,drumsOn).forEach(function(e){
-    // Em ritmos mistos a pausa dos tambores fica junto à região inferior da pauta,
-    // na mesma posição temporal da condução, sem uma segunda haste para o bumbo.
-    g+=rst(e.level,x+(e.q+.5)*cw,e.dot,e.lower?12:0,false);
+  accompanimentRests(t,drumsOn,kickOn,cymbalsOn,mode).forEach(function(e){
+    g+=rst(e.level,x+(e.q+.5)*cw,e.dot,12,false);
   });
   if(tup(t,hn.length)&&cols.length){
     var yy=Math.min.apply(null,cols.map(function(o){return o.ymin-26;}))-5;
@@ -2156,10 +2148,10 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
   for(var mi=i0;mi<j0;mi++){
     var m=S[mi],info={sy:sy,cells:[],beats:[]},ci=0;
     if(m.rs){g+=bar(x,3);x+=14;}
-    var me=m.rows.every(function(a){return a.every(function(v){return !v})}),accompaniment=hasDrumAccompaniment(m);
+    var me=m.rows.every(function(a){return a.every(function(v){return !v})}),restMode=kickRestMode(m);
     g+=kindControl(m,mi,x+3,labelY);
     for(var b=0;b<m.subs.length;b++){
-      var sub=m.subs[b],cw=bw(sub)/sub,cols=[],hn=[],drumsOn=[];info.beats.push({x:x,w:cw*sub,sub:sub,first:ci});
+      var sub=m.subs[b],cw=bw(sub)/sub,cols=[],hn=[],drumsOn=[],kickOn=[],cymbalsOn=[];info.beats.push({x:x,w:cw*sub,sub:sub,first:ci});
       for(var q=0;q<sub;q++,ci++){
         var cx=x+q*cw+cw/2,ymin=999,ymax=-1,accented=false;info.cells.push({x:x+q*cw,w:cw});
         g+='<text x="'+cx+'" y="'+countY+'" text-anchor="middle" font-size="'+(q==0?12:(sub==8?8:10))+'" font-weight="'+(q==0?700:400)+'" fill="#666">'+(q==0?(b+1):CNT[sub][q])+'</text>';
@@ -2191,9 +2183,11 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
         }
         if(ymax>=0)cols.push({k:q,sx:cx+5,cx:cx,ymin:ymin,ymax:ymax,accented:accented});hn[q]=ymax>=0;
         drumsOn[q]=m.rows.slice(4,NR).some(function(row){return !!row[ci];});
+        kickOn[q]=!!m.rows[8][ci];
+        cymbalsOn[q]=m.rows.slice(0,4).some(function(row){return !!row[ci];});
       }
       if(me){if(b===0)g+=rst(0,x+mw(m)/2,false,0,true);}
-      else g+=rhythmVoice(m.t,hn,cols,x,cw,accompaniment?drumsOn:null);
+      else g+=rhythmVoice(m.t,hn,cols,x,cw,drumsOn,kickOn,cymbalsOn,restMode);
       if(cols.length){
         var top=Math.min.apply(null,cols.map(function(o){return o.ymin-26;}));
         // Acento acima da haste/ligadura, acima também do número de quiáltera.
