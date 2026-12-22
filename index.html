@@ -52,6 +52,7 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-w
 .line-toolbar button:hover{background:#e3f4fc;border-color:#8fcce4}
 .line-toolbar button.on{background:#0FB5F2;border-color:#0FB5F2;color:#04212d;font-weight:700}
 .line-articulations{padding-left:8px;border-left:1px solid #cbdde5}
+.line-subdivision{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;color:#5e7782;font-weight:600}.line-subdivision select{max-width:100%;font-size:.75rem;padding:4px 6px}
 .line-articulations .art-label{color:#5e7782;font-size:.72rem;font-weight:600;margin-right:2px}
 .line-hands{display:flex;align-items:center;flex-wrap:wrap;gap:5px;width:100%;padding-top:2px}
 .line-hands label{display:flex;align-items:center;gap:5px;color:#5e7782;font-size:.76rem;font-weight:600;flex:1 1 235px;min-width:0;max-width:590px}
@@ -1981,18 +1982,16 @@ function applyHandSequence(m,raw){
   m.hands=a;return {count:count,total:targets.length};
 }
 function mk(t,k){var p=TS[t],m={t:t,k:k||0,subs:[]},u=p[2];for(var i=0;i<p[1];i++)m.subs.push(u);fit(m);return m;}
-function conv(o,os,v){var n=new Array(v).fill(0),full=os>1&&o.every(function(x){return x});
-  if(full&&o.every(function(x){return x===o[0]}))return n.fill(o[0]);
-  if(full)n.fill(1);
-  // Ao remapear uma subdivisão, preservar a articulação nas notas remapeadas.
+function conv(o,os,v){var n=new Array(v).fill(0);
+  // Remapear apenas os ataques existentes, nunca preencher automaticamente
+  // posições novas (isso dobrava a densidade rítmica em grades mais finas).
   var rank=[0,2,3,1],placed={};
   o.forEach(function(x,i){if(x){var j=Math.min(v-1,Math.round(i*v/os));if(!placed[j]||rank[x]>=rank[n[j]]){n[j]=x;placed[j]=true;}}});return n;}
 function setSub(m,b,v){var st=0;for(var i=0;i<b;i++)st+=m.subs[i];var os=m.subs[b];
-  m.mem=m.mem||[];var mb=m.mem[b]=m.mem[b]||{};
+  if(os===v)return;
   var oldHands=ensureHands(m).slice(),cur=m.rows.map(function(a){return a.slice(st,st+os)});
-  var old=mb[v],ok=old&&old.every(function(o,r){return conv(o,v,os).join()==cur[r].join()});
-  mb[os]=cur;
-  m.rows=m.rows.map(function(a,r){var n=ok?old[r].slice():conv(cur[r],os,v);return a.slice(0,st).concat(n,a.slice(st+os))});m.subs[b]=v;
+  if(m.mem)m.mem[b]=undefined;
+  m.rows=m.rows.map(function(a,r){var n=conv(cur[r],os,v);return a.slice(0,st).concat(n,a.slice(st+os))});m.subs[b]=v;
   for(var c=st;c<st+v;c++){if(m.rows[6][c]){m.rows[9][c]=0;m.rows[10][c]=0;}else if(m.rows[9][c])m.rows[10][c]=0;}
   var marks=new Array(v).fill(0);
   for(var h=0;h<os;h++){var j=Math.min(v-1,Math.round(h*v/os));if(oldHands[st+h]&&!marks[j])marks[j]=oldHands[st+h];}
@@ -2334,14 +2333,27 @@ function lineKindTabs(i){
     return '<button type="button" data-kind-mi="'+i+'" data-kind-value="'+k+'" aria-pressed="'+on+'"'+(on?' class="kind-active"':'')+'>'+name+'</button>';
   }).join('')+'</div>';
 }
+function changeLineSubdivision(index,value){
+  if(student||!Number.isInteger(index)||!S[index]||SUBS.indexOf(value)<0)return false;
+  var m=S[index];if(m.k===2)return false;
+  m.subs.forEach(function(v,b){if(v!==value)setSub(m,b,value);});
+  sel=index;typeChoiceMeasure=null;refresh();return true;
+}
+function lineSubdivisionControl(i){
+  var m=S[i],v=m.subs.every(function(s){return s===m.subs[0];})?m.subs[0]:0;
+  var options=(v===0?'<option value="0" selected disabled>Mista</option>':'')+SUBS.map(function(sub){
+    return '<option value="'+sub+'"'+(sub===v?' selected':'')+'>'+SUBN[sub]+'</option>';
+  }).join('');
+  return '<label class="line-subdivision"><span>Subdivisão</span> <select data-line-subdivision="'+i+'" aria-label="Subdivisão da linha '+(i+1)+'" title="Escolha a subdivisão de toda a linha">'+options+'</select></label>';
+}
 function lineToolbar(i){
   var n=i+1;
   if(S[i].k===2)return '<div class="line-toolbar">'+lineKindTabs(i)+rudimentPanel(i)+lineHands(i)+lineAudio(i)+'</div>';
   var instruments=INS.map(function(ins){var on=ins[1]===tool;return '<button type="button" data-line-tool="'+ins[1]+'" data-tool-index="'+i+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+ins[0]+'</button>';}).join('');
   var arts=[[1,'Normal'],[2,'&gt; Acento'],[3,'( ♪ ) Fantasma']].map(function(a){var on=a[0]===art;return '<button type="button" data-line-art="'+a[0]+'" data-tool-index="'+i+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+a[1]+'</button>';}).join('');
   var canRefine=S[i].subs.some(function(v){return nextFineSub(v)!==v;});
-  var grid='<button type="button" class="line-refine" data-line-refine="'+i+'" title="Mais posições para contratempos e subdivisões, sem alterar as notas existentes"'+(canRefine?'':' disabled')+'>'+(canRefine?'Refinar grade':'Grade máxima')+'</button>';
-  return '<div class="line-toolbar">'+lineKindTabs(i)+'<div class="line-instruments" role="group" aria-label="Instrumentos da linha '+n+'">'+instruments+'</div><div class="line-articulations" role="group" aria-label="Articulação da linha '+n+'"><span class="art-label">Articulação</span>'+arts+grid+'</div>'+rudimentPanel(i)+lineHands(i)+lineAudio(i)+'</div>';
+  var grid='<button type="button" class="line-refine" data-line-refine="'+i+'" title="Aumentar a grade manualmente, sem adicionar notas nem alterar seus tempos"'+(canRefine?'':' disabled')+'>'+(canRefine?'Refinar grade':'Grade máxima')+'</button>';
+  return '<div class="line-toolbar">'+lineKindTabs(i)+'<div class="line-instruments" role="group" aria-label="Instrumentos da linha '+n+'">'+instruments+'</div><div class="line-articulations" role="group" aria-label="Articulação da linha '+n+'"><span class="art-label">Articulação</span>'+arts+lineSubdivisionControl(i)+grid+'</div>'+rudimentPanel(i)+lineHands(i)+lineAudio(i)+'</div>';
 }
 function syncLineTools(){
   $('stage').querySelectorAll('button[data-line-tool],button[data-line-art]').forEach(function(b){
@@ -2420,26 +2432,14 @@ function locateDragCell(x,y){
   for(var c=0;c<layout.cells.length;c++){var q=layout.cells[c];if(point.x>=q.x&&point.x<q.x+q.w)return {m:point.m,c:c};}
   return null;
 }
-// Encaixe rítmico invisível: mantém as posições antigas como âncoras e
-// cria posições entre elas usando a menor subdivisão capaz de representá-las.
+// Encaixe fixo: clicar na pauta nunca modifica a subdivisão escolhida.
 function freeNotePosition(mi,x){
   var layout=LAY[mi],m=S[mi];if(!layout||!m||!layout.beats)return null;
   for(var b=0;b<layout.beats.length;b++){
     var beat=layout.beats[b];if(x<beat.x||x>=beat.x+beat.w)continue;
-    var sub=beat.sub,max=(sub===3||sub===6)?6:8,ratio=max/sub,cw=beat.w/sub;
-    var first=beat.x+cw/2,last=first+(sub-1)*cw,lastFine=(sub-1)*ratio,p;
-    if(x<=first)p=0;
-    else if(x<=last)p=Math.round((x-first)/cw*ratio);
-    else if(ratio>1)p=lastFine+Math.round((x-last)/(cw/2)*(ratio-1));
-    else p=lastFine;
-    p=Math.max(0,Math.min(max-1,p));
-    // Evita subdividir um pulso quando já existe uma posição musical equivalente.
-    var targetSub=sub;
-    while((p*targetSub)%max!==0&&targetSub<max)targetSub*=2;
-    if(targetSub>max)targetSub=max;
-    var offset=p*targetSub/max;
-    var previewX=p<=lastFine?first+p*cw/ratio:last+(p-lastFine)/(ratio-1)*cw*.45;
-    return {m:mi,b:b,sub:targetSub,offset:offset,x:previewX};
+    var sub=m.subs[b],cw=beat.w/sub;
+    var offset=Math.max(0,Math.min(sub-1,Math.floor((x-beat.x)/cw)));
+    return {m:mi,b:b,sub:sub,offset:offset,x:beat.x+(offset+.5)*cw};
   }
   return null;
 }
@@ -2451,8 +2451,7 @@ function exclusiveInstrument(m,r,c){
 function placeFreeNote(pos,r,articulation){
   if(student||!pos||!S[pos.m]||!Number.isInteger(r)||r<0||r>=NR||[1,2,3].indexOf(articulation)<0)return null;
   var m=S[pos.m],old=m.subs[pos.b];
-  if(!old||SUBS.indexOf(pos.sub)<0||pos.sub%old!==0||!Number.isInteger(pos.offset)||pos.offset<0||pos.offset>=pos.sub)return null;
-  if(pos.sub!==old&&!refineBeat(m,pos.b,pos.sub))return null;
+  if(!old||pos.sub!==old||!Number.isInteger(pos.offset)||pos.offset<0||pos.offset>=old)return null;
   var c=pos.offset;for(var i=0;i<pos.b;i++)c+=m.subs[i];
   var note=m.rows[r][c]?0:articulation;m.rows[r][c]=note;
   if(note)exclusiveInstrument(m,r,c);
@@ -2551,7 +2550,10 @@ $('stage').addEventListener('input',function(e){
   var clear=$('stage').querySelector('[data-hand-action="clear"][data-hand-index="'+i+'"]');
   if(clear)clear.disabled=!e.target.value&&!hasHands(m);
 });
-$('stage').addEventListener('change',function(e){if(updateRudimentField(e.target))return;updateLineAudio(e.target,true);});
+$('stage').addEventListener('change',function(e){
+  if(e.target.dataset.lineSubdivision!==undefined){changeLineSubdivision(+e.target.dataset.lineSubdivision,+e.target.value);return;}
+  if(updateRudimentField(e.target))return;updateLineAudio(e.target,true);
+});
 $('stage').addEventListener('keydown',function(e){
   if(student)return;
   if(e.key==='Enter'&&e.target.dataset.handInput!==undefined){e.preventDefault();editLineHands(+e.target.dataset.handInput,'apply',e.target.value);return;}
