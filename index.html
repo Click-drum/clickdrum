@@ -2176,7 +2176,7 @@ function system(i0,j0,sy){var ex=(sy==0?22:0)+10,w=0,x0=X0+(sy==0?22:0),z;scl=1;
               for(var h=0;h<NR;h++){if(h===r||!m.rows[h][ci])continue;var hy=ys[h];
                 if(hy<y)hitTop=Math.max(hitTop,(hy+y)/2);
                 else if(hy>y)hitBottom=Math.min(hitBottom,(hy+y)/2);}
-              var hitWidth=Math.min(cw,note===3?16:12);
+              var hitWidth=Math.min(m.k!==2&&sub<=4?cw/2:cw,note===3?16:12);
               g+='<rect class="hit" data-r="'+r+'" data-m="'+mi+'" data-c="'+ci+'" x="'+(cx-hitWidth/2)+'" y="'+hitTop+'" width="'+hitWidth+'" height="'+(hitBottom-hitTop)+'"/>';}
           }
         }
@@ -2438,6 +2438,13 @@ function freeNotePosition(mi,x){
   for(var b=0;b<layout.beats.length;b++){
     var beat=layout.beats[b];if(x<beat.x||x>=beat.x+beat.w)continue;
     var sub=m.subs[b],cw=beat.w/sub;
+    // Clique livre: entre duas posições (ex.: entre "1" e "e") insere no meio delas.
+    if(m.k!==2&&sub>=2&&sub<=4){
+      var f=Math.round((x-beat.x)/cw*2-1),fb=b;
+      if(f<0&&b>0){var ps=m.subs[b-1];if(ps>=2&&ps<=4){fb=b-1;f=2*ps-1;}}
+      f=Math.max(0,f);
+      if(f%2){var fl=layout.beats[fb],fs=m.subs[fb];return {m:mi,b:fb,sub:fs,offset:(f-1)/2,half:true,x:fl.x+(f/2+.5)*fl.w/fs};}
+    }
     var offset=Math.max(0,Math.min(sub-1,Math.floor((x-beat.x)/cw)));
     return {m:mi,b:b,sub:sub,offset:offset,x:beat.x+(offset+.5)*cw};
   }
@@ -2452,7 +2459,9 @@ function placeFreeNote(pos,r,articulation){
   if(student||!pos||!S[pos.m]||!Number.isInteger(r)||r<0||r>=NR||[1,2,3].indexOf(articulation)<0)return null;
   var m=S[pos.m],old=m.subs[pos.b];
   if(!old||pos.sub!==old||!Number.isInteger(pos.offset)||pos.offset<0||pos.offset>=old)return null;
-  var c=pos.offset;for(var i=0;i<pos.b;i++)c+=m.subs[i];
+  var offset=pos.offset;
+  if(pos.half){if(!refineBeat(m,pos.b,old*2))return null;offset=offset*2+1;}
+  var c=offset;for(var i=0;i<pos.b;i++)c+=m.subs[i];
   var note=m.rows[r][c]?0:articulation;m.rows[r][c]=note;
   if(note)exclusiveInstrument(m,r,c);
   ensureHands(m);handMessages.delete(m);sel=pos.m;typeChoiceMeasure=null;
@@ -2647,7 +2656,8 @@ function ex(){
   for(var i=0;i<3;i++){var m=S[i];m.subs=[4,4,4,4];fit2(m);for(var c=0;c<16;c+=2)m.rows[1][c]=1;m.rows[8][0]=1;m.rows[8][8]=1;m.rows[6][4]=1;m.rows[6][12]=1;}
   S[0].rows[0][0]=1;S[0].rs=1;S[3].k=1;S[3].re=1;
   var m=S[3];m.subs=[6,6,6,6];fit2(m);
-  [6,4,7,8].forEach(function(r,b){for(var i=0;i<6;i++)m.rows[r][b*6+i]=1});
+  [6,4,5,7].forEach(function(r,b){for(var i=0;i<6;i++)m.rows[r][b*6+i]=1});
+  m.rows[7][23]=0;m.rows[8][23]=1;m.rows[0][23]=1;
   var cym=mk(2);cym.subs=[4,4,4,4];fit2(cym);
   cym.rows[2][0]=1;cym.rows[1][4]=1;cym.rows[3][8]=1;cym.rows[0][12]=1;
   S.unshift(cym);sel=0;
@@ -2655,7 +2665,7 @@ function ex(){
   for(var c=0;c<16;c+=2)rim.rows[1][c]=1;
   rim.rows[8][0]=rim.rows[8][8]=1;
   rim.rows[9][4]=1;rim.rows[9][12]=2;
-  rim.rows[10][6]=1;rim.rows[10][10]=2;rim.rows[10][14]=3;
+  rim.rows[9][6]=1;rim.rows[9][10]=2;rim.rows[9][14]=3;
   S.splice(1,0,rim);
   // Última linha da demonstração: comparar a intensidade de cada articulação.
   var dynamics=mk(2);dynamics.subs=[4,4,4,4];fit2(dynamics);
