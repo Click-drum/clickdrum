@@ -2999,7 +2999,7 @@ function noise(c,t,hp,dur,v,type){var s=c.createBufferSource();s.buffer=nb;var f
 // A mesma cadeia toca o Play e gera o áudio da aula. Crash e chimbal aberto: amostras originais do Click Drum; aro: SM Drums SideStick; rimshot: SM Drums RimShot.
 // Ganhos calibrados pela energia dos primeiros 120 ms do ataque das amostras MP3 reais.
 // Normal preservada (Crash original reforçado); acento +6 dB e fantasma -14 dB. Ordem: normal, acento, fantasma.
-var DRUM_LEVELS=[[1.6,3.2,0.32],[1.0492,1.342179,0.7069522],[0.8051747,1.6103493,0.161035],[1.06072,1.1246125,0.4575214],[0.68902,0.7478688,0.434113],[0.65251,0.6883133,0.4023045],[0.90085,0.9759254,0.637083],[0.80287,0.7276824,0.4665193],[0.9228,0.7934381,0.7554912],[0.9147,0.8136671,0.4991222],[0.5120723,1.1562485,0.113231]];
+var DRUM_LEVELS=[[1.6,3.2,0.32],[1.0492,1.342179,0.7069522],[0.8051747,1.6103493,0.161035],[1.06072,1.1246125,0.4575214],[0.68902,0.7478688,0.434113],[0.65251,0.6883133,0.4023045],[0.90085,0.9759254,0.637083],[0.80287,0.7276824,0.4665193],[0.9228,0.7934381,0.7554912],[0.9147,0.8136671,0.4991222],[0.90,1.40,0.113231]];
 function layerIndex(note){return note===2?1:note===3?2:0;}
 var originalHatPeaks=new WeakMap();
 function originalHatGain(note,b){
@@ -3527,7 +3527,7 @@ $('cloudLogout').onclick=function(){
   accountNotice('');clearPublicationPreview();showDriveAccount();
 };
 function lessonPublishSignature(){
-  return JSON.stringify({version:S.some(function(m){return m.rows[0].some(Boolean);})?'mp3-128-sm-drums-crash-original-v6':S.some(function(m){return m.rows[10].some(Boolean);})?'mp3-128-sm-drums-rimshot-v5':'mp3-128-sm-drums-aro-dinamica-v4',title:$('pt').value.trim(),score:enc(),bpm:+$('bpm').value||80,loops:1,metro:$('met').checked,click:+$('cvol').value||0});
+  return JSON.stringify({version:S.some(function(m){return m.rows[10].some(Boolean);})?'mp3-128-sm-drums-rimshot-forte-v7':S.some(function(m){return m.rows[0].some(Boolean);})?'mp3-128-sm-drums-crash-original-v6':'mp3-128-sm-drums-aro-dinamica-v4',title:$('pt').value.trim(),score:enc(),bpm:+$('bpm').value||80,loops:1,metro:$('met').checked,click:+$('cvol').value||0});
 }
 function slugTitle(title){
   return (title||'aula-de-bateria').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,55)||'aula-de-bateria';
