@@ -3447,7 +3447,7 @@ function makeShare(){
 $('mk').onclick=function(){return publishAction(false);};
 
 // ---- Publicação de MP3 no Google Drive (OAuth: acesso restrito aos arquivos criados pelo app).
-var DRIVE_KEY='clickdrum.drive.v1',DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file',DRIVE_CLIENT_ID='204240504828-58ge0d9gdo2rv3q6gbt4ed5u98sp96uc.apps.googleusercontent.com';
+var DRIVE_KEY='clickdrum.drive.v1',DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file',DRIVE_CLIENT_ID='211763531166-59bdvc8d152o0vvm1sj75ftdqtvev6fe.apps.googleusercontent.com';
 var driveConfig=DRIVE_CLIENT_ID,driveToken=null,driveAccount='',driveHint='',driveExpires=0,driveLibraryPromise=null,driveConnectAttempt=0,cloudBusy=false,preparedPdfSignature='';
 function cloudStatus(t,warn){var el=$('cloudStatus');el.textContent=t;el.classList.toggle('warn',!!warn);}
 function accountNotice(t){var el=$('accountNotice');el.textContent=t||'';el.classList.toggle('hide',!t);}
@@ -3530,7 +3530,7 @@ async function driveRequest(path,method,body,contentType,upload){
 function authorizeDrive(forceAccount){
   var clientId;try{
     clientId=requireDriveConfig();
-    if(location.protocol==='file:'||location.origin!=='https://danielpolinario.github.io')throw Error('Abra a versão online do Click Drum para conectar sua conta Google.');
+    if(location.protocol!=='https:')throw Error('Abra a versão online do Click Drum para conectar sua conta Google.');
   }catch(e){return Promise.reject(e);}
   if(!forceAccount&&driveHasToken())return Promise.resolve();
   if(!window.google||!window.google.accounts||!window.google.accounts.oauth2){
