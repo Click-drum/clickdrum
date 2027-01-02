@@ -2089,7 +2089,7 @@ function accompanimentRests(t,drumsOn,kickOn,cymbalsOn,mode){
 // Muda só a escrita: posições, edição e áudio continuam na grade original.
 function writtenDivision(t,hn){
   var n=hn.length;
-  if(n!==6||TS[t][3])return n;
+  if(TS[t][3]||(n!==6&&(n!==3||hn[1]||hn[2])))return n;
   return [1,2,3].find(function(d){return hn.every(function(v,q){return !v||q%(n/d)===0;});})||n;
 }
 function rhythmVoice(t,hn,cols,x,cw,drumsOn,kickOn,cymbalsOn,mode){
@@ -2099,7 +2099,9 @@ function rhythmVoice(t,hn,cols,x,cw,drumsOn,kickOn,cymbalsOn,mode){
     hn=join(hn);drumsOn=join(drumsOn);kickOn=join(kickOn);cymbalsOn=join(cymbalsOn);
     cols=cols.map(function(o){return Object.assign({},o,{k:o.k/f});});cw*=f;
   }
-  var plan=planBeat(t,hn),g='',group=[];
+  // Tercina: três colcheias sob uma barra; posição vazia vira pausa de colcheia.
+  var triplet=!TS[t][3]&&hn.length===3&&hn.some(Boolean);
+  var plan=triplet?[0,1,2].map(function(q){return {q:q,span:1,rest:!hn[q],level:1,dot:false};}):planBeat(t,hn),g='',group=[];
   function beams(){
     if(!group.length)return;
     var top=Math.min.apply(null,group.map(function(o){return o.ymin-26;}));
@@ -2119,12 +2121,12 @@ function rhythmVoice(t,hn,cols,x,cw,drumsOn,kickOn,cymbalsOn,mode){
     group=[];
   }
   plan.forEach(function(e){
-    if(e.rest){beams();return;}
+    if(e.rest){if(triplet)g+=rst(1,x+(e.q+.5)*cw,false,-10,false);else beams();return;}
     var c=cols.find(function(o){return o.k===e.q;});if(!c)return;
     var o=Object.assign({},c,e);
     if(e.level===0){beams();group.push(o);beams();}else group.push(o);
   });beams();
-  accompanimentRests(t,drumsOn,kickOn,cymbalsOn,mode).forEach(function(e){
+  accompanimentRests(t,drumsOn,kickOn,cymbalsOn,!TS[t][3]&&full===3&&mode===1?0:mode).forEach(function(e){
     g+=rst(e.level,x+(e.q+.5)*cw,e.dot,12,false);
   });
   if(tup(t,hn.length)&&cols.length){
